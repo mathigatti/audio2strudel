@@ -80,7 +80,7 @@ seek.oninput=()=>{const active=nodes.length;stop();pos=+seek.value;if(active)run
 document.onkeydown=e=>{
   if(e.repeat)return;
   if(e.code==='Space'){e.preventDefault();play.click()}
-  else if(/^[1-3]$/.test(e.key))select(+e.key-1);
+  else if(/^[1-4]$/.test(e.key))select(+e.key-1);
 };
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 select(0);

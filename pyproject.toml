@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "audio2strudel"
-version = "0.2.0"
+version = "0.3.0"
 description = "Convert audio into sampled or synthesized Strudel arrangements"
 readme = "README.md"
 requires-python = ">=3.10"

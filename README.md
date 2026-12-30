@@ -1,12 +1,14 @@
 # audio2strudel
 
-Turn audio into editable [Strudel](https://strudel.cc/) code using extracted samples, synthesized sounds, or both.
+Turn audio into editable [Strudel](https://strudel.cc/) code using extracted samples, spectral synthesis or five editable instrument parts.
 
 **Experimental.** So far, we’ve only tested the full workflow on a handful of individual techno tracks.
 
 ## Demo
 
 [![Watch the demo](docs/demo.png)](https://youtu.be/OhIo_IrXG04)
+
+**New · Musical mode** · [Listen to Pulse](examples/pulse-musical.mp3) · [Edit the five parts](examples/pulse-musical.strudel) · [Try the full Hidden sketch](examples/midtempo/hidden-musical.mp3)
 
 ## Automatic conversion vs. Codex
 
@@ -33,16 +35,18 @@ Install Python 3.10+ and FFmpeg. Run these commands in a virtual environment.
 git clone https://github.com/mathigatti/audio2strudel.git
 cd audio2strudel
 python -m pip install .
-audio2strudel examples/pulse.mp3 out --mode both --compare --bpm 100 --budget 4 8 4
+audio2strudel examples/pulse.mp3 out --mode all --compare --bpm 100 --budget 4 8 4
 ```
 
-Open **out/compare.html** locally. Keys 1, 2 and 3 switch between the source, samples and synth at the same position. Paste all of either **out/samples/ready.js** or **out/synth/ready.js** into [Strudel](https://strudel.cc/). Each folder includes a Python-rendered preview.wav.
+Open **out/compare.html** locally. Keys 1–4 switch between the source, samples, synth and musical sketch. Paste **out/musical/ready.js** into [Strudel](https://strudel.cc/). Try setting `mix.hat` to zero in the mixer. Each folder includes a standalone ready.js and a Python-rendered preview.wav.
 
 | Goal | Command |
 | --- | --- |
 | Reuse sounds from a recording | `audio2strudel song.mp3 kit --mode samples` |
 | Use oscillators and noise only | `audio2strudel song.mp3 tones --mode synth --width 0.9 --ambience 0.6` |
-| Compare both versions | `audio2strudel song.mp3 demo --mode both --compare` |
+| Edit kick, snare, hat, bass and lead | `audio2strudel song.mp3 parts --mode musical` |
+| Compare all three | `audio2strudel song.mp3 demo --mode all --compare` |
+| Compare samples and synth | `audio2strudel song.mp3 demo --mode both --compare` |
 | Convert MIDI notes | `audio2strudel notes.mid score` |
 
 Use a fresh output directory. Single modes put ready.js directly inside it. Samples is the default. Set `--bpm` if automatic timing drifts. Steady 4/4 works best. The synth follows spectral peaks and can sound stepped. It does not separate vocals. Preview audio can differ from the browser.
@@ -55,8 +59,7 @@ audio2strudel estimates the tempo or uses the BPM you provide, then builds an ed
 
 - **Samples** splits the recording into low, mid and high frequencies. It groups similar eighth-note clips, picks one sample per group and sequences those samples on the beat grid with a volume adjustment for each hit.
 - **Synth** tracks prominent frequencies and how their levels change. It recreates sustained tones with sine waves and adds filtered noise for sounds like hi-hats and snare hits.
-
-With `--mode both --compare`, you can switch between the original and both previews without losing your place.
+- **Musical** estimates three drum patterns and two monophonic lines on a sixteenth-note grid. Repeated bars share a phrase. Edit the mix, notes, bar order, levels and filter cutoff in [the generated code](examples/glass-musical.strudel). [Listen to Glass](examples/glass-musical.mp3) or read the [method and limits](docs/musical.md).
 
 ## Python and Codex
 
@@ -71,6 +74,7 @@ Run `python tests/clean_install.py` to install in a temporary environment and ru
 
 ## References
 
+- [moreAbstractLiveCoding](https://github.com/mathigatti/moreAbstractLiveCoding) inspired the instrument roles and performance controls.
 - [Toaster](https://github.com/StopBanning/toaster) generates live Strudel visuals and rebuilds songs from separated parts.
 - [MIDI-grep](https://github.com/dygy/MIDI-grep) transcribes recordings into editable Strudel parts.
 - [strudel-music](https://github.com/karmaterminal/strudel-music) composes and renders Strudel with an agent.

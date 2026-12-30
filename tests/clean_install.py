@@ -1,11 +1,10 @@
 """Install in a fresh environment and exercise the CLI outside the source tree."""
 
-from pathlib import Path
 import os
 import subprocess
-import sys
 import tempfile
 import venv
+from pathlib import Path
 
 
 def main():
@@ -29,7 +28,7 @@ def main():
             root / "examples/pulse.mp3",
             "out",
             "--mode",
-            "both",
+            "all",
             "--compare",
             "--bpm",
             "100",
@@ -44,6 +43,9 @@ def main():
             "synth/ready.js",
             "samples/preview.wav",
             "synth/preview.wav",
+            "musical/ready.js",
+            "musical/score.json",
+            "musical/preview.wav",
         ):
             if not (work / "out" / name).stat().st_size:
                 raise RuntimeError(f"Empty output file {name}")

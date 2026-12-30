@@ -9,10 +9,12 @@ Install with `python -m pip install .` from this skill's repository in a virtual
 
 - For a close reconstruction from the supplied recording, use `audio2strudel song.mp3 out --mode samples`. The bank contains clips of the source. Start with `--budget 4 8 4` for short loops.
 - For synthesized voices only, use `--mode synth`. This estimates partials and noise, including any vocals as part of the mix.
-- For a listening test, use `audio2strudel song.mp3 out --mode both --compare`. Share compare.html locally. It embeds the recording even if you requested only synthesis.
+- For live editing, use `--mode musical`. Inspect score.json and change the mixer, phrase order, MIDI notes, levels or cutoff in ready.js. Listen for kick and bass confusion. A missing hat or a harmonic classified as a lead can be corrected in the phrase itself. See [musical mode](docs/musical.md).
+- For a listening test of all three methods, use `--mode all --compare`. Keys 1–4 select the source, samples, synth and musical sketch.
+- For a two-method test, use `audio2strudel song.mp3 out --mode both --compare`. Share compare.html locally. It embeds the recording even if you requested only synthesis.
 - For MIDI, use `audio2strudel notes.mid out`. Deliver ready.js. This path uses a fixed tempo and a sixteenth-note grid.
 
-Use a new directory for every pass. Supply `--bpm` for a known steady tempo. In both mode, look inside samples/ and synth/ for ready.js and preview.wav. Each ready.js is standalone. Preview audio is an offline approximation.
+Use a new directory for every pass. Supply `--bpm` for a known steady tempo. In multi-mode runs, look inside samples/, synth/ and, for all mode, musical/ for ready.js and preview.wav. Each ready.js is standalone. Preview audio is an offline approximation.
 
 ## Improve a match
 

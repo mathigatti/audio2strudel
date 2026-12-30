@@ -1,10 +1,18 @@
-"""Build sample-based or synthesized Strudel arrangements locally."""
+"""Build sampled, spectral or musical Strudel arrangements locally."""
 
 import argparse
 import subprocess
 from pathlib import Path
 
 from .sampling import arrange, load_audio
+
+MODES = {
+    "samples": ("samples",),
+    "synth": ("synth",),
+    "musical": ("musical",),
+    "both": ("samples", "synth"),
+    "all": ("samples", "synth", "musical"),
+}
 
 
 def convert(
@@ -18,7 +26,7 @@ def convert(
     width=1.0,
     ambience=1.0,
 ):
-    """Return ready.js for a single arrangement, or the output directory for both."""
+    """Return ready.js for a single arrangement, or the directory for multiple modes."""
     src = Path(source)
     dst = Path(output)
     if not src.is_file():
@@ -29,8 +37,8 @@ def convert(
         raise ValueError("BPM must be between 20 and 400")
     if len(budget) != 3 or any(not isinstance(n, int) or n < 1 for n in budget):
         raise ValueError("Use three positive sample counts")
-    if mode not in ("samples", "synth", "both"):
-        raise ValueError("Choose samples, synth or both")
+    if mode not in MODES:
+        raise ValueError("Choose one of " + ", ".join(MODES))
     if not 0 <= width <= 1 or not 0 <= ambience <= 1:
         raise ValueError("Width and ambience must be between 0 and 1")
     if src.suffix.lower() in (".mid", ".midi"):
@@ -50,10 +58,15 @@ def convert(
 
     audio, tempo, offset = load_audio(src.resolve(), bpm)
     versions = []
-    for variant in ("samples", "synth") if mode == "both" else (mode,):
-        folder = dst / variant if mode == "both" else dst
+    multiple = len(MODES[mode]) > 1
+    for variant in MODES[mode]:
+        folder = dst / variant if multiple else dst
         if variant == "samples":
             arrange(audio, folder, tempo, offset, budget)
+        elif variant == "musical":
+            from .musical import transcribe
+
+            transcribe(audio, folder, tempo, offset)
         else:
             from .synth import synthesize
 
@@ -63,7 +76,7 @@ def convert(
         from .compare import compare as write_comparison
 
         write_comparison(src.resolve(), versions, dst)
-    return dst if mode == "both" else dst / "ready.js"
+    return dst if multiple else dst / "ready.js"
 
 
 def main():
@@ -81,9 +94,7 @@ def main():
         metavar=("LOW", "MID", "HIGH"),
         help="Max samples per frequency band",
     )
-    parser.add_argument(
-        "--mode", choices=["samples", "synth", "both"], default="samples"
-    )
+    parser.add_argument("--mode", choices=list(MODES), default="samples")
     parser.add_argument(
         "--compare",
         action="store_true",
