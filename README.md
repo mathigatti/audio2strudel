@@ -2,14 +2,13 @@
 
 Turn a recording into playable [Strudel](https://strudel.cc/) code with a small bank of sounds sampled from the recording itself.
 
-## Demos
+## Listen · The Entertainer, synth-pop edit
 
-Four bars each, rebuilt with at most 16 samples. Compare the input with the local audio preview.
+**[Original mix](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/neon.mp3) · [Rebuilt preview](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/neon-preview.mp3) · [Strudel pattern](examples/neon.strudel)**
 
-| Loop | Input | Preview | Pattern |
-| --- | --- | --- | --- |
-| Pulse · 100 BPM · 9.6 s | [Listen](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/pulse.mp3) | [Listen](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/pulse-preview.mp3) | [Code](examples/pulse.strudel) |
-| Glass · 120 BPM · 8 s | [Listen](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/glass.mp3) | [Listen](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/glass-preview.mp3) | [Code](examples/glass.strudel) |
+16 seconds at 120 BPM. Listen for the octave lift at 0:08. The converter rebuilds the loop with 56 samples.
+
+We [synthesized every sound](examples/neon.py) for this demo using the opening theme from Scott Joplin’s [1902 score](https://www.loc.gov/item/2023864238/).
 
 ## Hello world
 
@@ -19,12 +18,14 @@ With Python 3.10+ and FFmpeg on your PATH, run these commands in a virtual envir
 git clone https://github.com/mathigatti/audio2strudel.git
 cd audio2strudel
 python -m pip install .
-audio2strudel examples/pulse.mp3 out --bpm 100 --budget 4 8 4
+audio2strudel examples/neon.mp3 out --bpm 120 --budget 12 32 12
 ```
 
 Paste **all of `out/ready.js`** into [strudel.cc](https://strudel.cc/) and press play. Try muting the high band by changing its gain to zero. The output also includes the WAV kit, a readable pattern and a Python-rendered preview.
 
 For your own recording, run `audio2strudel song.mp3 my-song`. Use a new output folder each time. MIDI files also work and produce note patterns.
+
+Two smaller loops use a 16-sample budget. Try [Pulse](examples/pulse-preview.mp3) and [Glass](examples/glass-preview.mp3).
 
 ## How it works
 
