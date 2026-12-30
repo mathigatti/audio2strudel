@@ -1,0 +1,24 @@
+setcpm(100 / 4)
+stack(
+  s(`<[ablow:0 ablow:0 ablow:3 ablow:2 ablow:0 ablow:1 ablow:3 ablow:2]
+    [ablow:0 ablow:0 ablow:3 ablow:1 ablow:0 ablow:3 ablow:3 ablow:0]
+    [ablow:0 ablow:0 ablow:3 ablow:0 ablow:0 ablow:2 ablow:3 ablow:0]
+    [ablow:0 ablow:0 ablow:3 ablow:2 ablow:0 ablow:1 ablow:3 ablow:0]>`).gain(`<[0.30518 0.29458 0.05395 0.1973 0.48514 0.14236 0.10692 0.26091]
+    [0.30803 0.29121 0.05178 0.18216 0.38346 0.09496 0.11327 0.45762]
+    [0.31001 0.29749 0.06047 0.32053 0.42338 0.17834 0.10173 0.43415]
+    [0.30983 0.29638 0.0565 0.19796 0.42535 0.1625 0.10395 0.35576]>`),
+  s(`<[abbody:7 abbody:1 abbody:4 abbody:3 abbody:1 abbody:1 abbody:4 abbody:3]
+    [abbody:7 abbody:0 abbody:4 abbody:2 abbody:0 abbody:0 abbody:4 abbody:2]
+    [abbody:7 abbody:3 abbody:4 abbody:5 abbody:7 abbody:3 abbody:4 abbody:5]
+    [abbody:7 abbody:2 abbody:4 abbody:6 abbody:7 abbody:2 abbody:4 abbody:6]>`).gain(`<[0.09293 0.04815 0.11856 0.07529 0.06832 0.08297 0.15502 0.08663]
+    [0.11579 0.05709 0.12288 0.08495 0.09037 0.15096 0.16155 0.09254]
+    [0.11054 0.04389 0.12152 0.11808 0.14377 0.06716 0.16263 0.14725]
+    [0.10989 0.04601 0.11829 0.15338 0.15075 0.06954 0.1585 0.15436]>`),
+  s(`<[abair:2 abair:2 abair:3 abair:1 abair:2 abair:2 abair:0 abair:2]
+    [abair:1 abair:2 abair:0 abair:2 abair:2 abair:1 abair:0 abair:1]
+    [abair:2 abair:1 abair:0 abair:1 abair:2 abair:2 abair:0 abair:2]
+    [abair:2 abair:1 abair:0 abair:2 abair:2 abair:1 abair:0 abair:2]>`).gain(`<[0.04039 0.1182 0.18023 0.11069 0.04129 0.11793 0.26533 0.11416]
+    [0.0388 0.11919 0.26218 0.11595 0.04017 0.12522 0.25486 0.11487]
+    [0.04066 0.11909 0.26507 0.1162 0.03842 0.11834 0.24953 0.11661]
+    [0.0401 0.12586 0.25797 0.12589 0.03965 0.11744 0.24908 0.1201]>`)
+)
