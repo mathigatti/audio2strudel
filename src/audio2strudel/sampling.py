@@ -220,7 +220,6 @@ def arrange(x, output, bpm, offset, budget):
             urls[name].append(
                 "data:audio/wav;base64,"
                 + base64.b64encode(file.read_bytes()).decode()
-                + "#.wav"
             )
     code = f"setcpm({bpm:g} / 4)\nstack(\n" + ",\n".join(parts) + "\n)\n"
     (output / "pattern.strudel").write_text(code, encoding="utf8")

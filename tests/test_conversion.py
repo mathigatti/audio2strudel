@@ -23,7 +23,9 @@ class Conversion(unittest.TestCase):
         self.assertIn("setcpm(100 / 4)", code)
         files = sorted((self.out / "kit").glob("*.wav"))
         self.assertTrue(0 < len(files) <= 16)
-        urls = re.findall("base64,([^#]+)#", code)
+        # Strudel escapes "#" in sample URLs, which would corrupt the data.
+        self.assertNotIn("#", code)
+        urls = re.findall("base64,([^']+)'", code)
         self.assertCountEqual(
             [base64.b64decode(u) for u in urls], [f.read_bytes() for f in files]
         )
