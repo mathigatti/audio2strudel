@@ -1,12 +1,24 @@
 ---
 name: audio2strudel
-description: Turn a local recording or MIDI file into playable Strudel code. Use for sample-based arrangements, live coding and MIDI note patterns.
+description: Convert local audio or MIDI to editable Strudel. Use for sample extraction, sample-free additive synthesis, synchronized listening comparisons and iterative timbre matching.
 ---
 
-Run the installed audio2strudel command. To install from this skill directory, use python -m pip install . in a virtual environment. Audio decoding requires FFmpeg on PATH.
+Install with `python -m pip install .` from this skill's repository in a virtual environment. Audio requires FFmpeg on PATH. No model key is needed for conversion.
 
-Use audio2strudel INPUT NEW_DIR. For a small loop start with --budget 4 8 4. For an entire track use the defaults. The numbers cap the samples in the low, middle and high bands. Supply --bpm when known or when the automatic estimate drifts.
+## Choose a deliverable
 
-For audio, deliver ready.js and preview.wav. The preview mixes events in Python and can differ from browser playback. Check that it has the same duration as the input. If listening is available, compare a transition and a sustained note. Report audible limitations. Keep generated banks private unless the user wants them shared and has the rights to do so.
+- For a close reconstruction from the supplied recording, use `audio2strudel song.mp3 out --mode samples`. The bank contains clips of the source. Start with `--budget 4 8 4` for short loops.
+- For synthesized voices only, use `--mode synth`. This estimates partials and noise, including any vocals as part of the mix.
+- For a listening test, use `audio2strudel song.mp3 out --mode both --compare`. Share compare.html locally. It embeds the recording even if you requested only synthesis.
+- For MIDI, use `audio2strudel notes.mid out`. Deliver ready.js. This path uses a fixed tempo and a sixteenth-note grid.
 
-For MIDI, deliver ready.js. The converter uses a fixed tempo and sixteenth-note grid. The audio path uses frequency bands, which can contain multiple instruments.
+Use a new directory for every pass. Supply `--bpm` for a known steady tempo. In both mode, look inside samples/ and synth/ for ready.js and preview.wav. Each ready.js is standalone. Preview audio is an offline approximation.
+
+## Improve a match
+
+1. If audio perception is available, listen to the same short interval of the source and both previews at matched loudness. Pick a sustained note, a transient and a transition. Record timestamps and a specific difference before adjusting the sound. If only signal analysis is available, report measurements and avoid claims about listening.
+2. Check the downbeats near the beginning and end. If alignment drifts, correct BPM before changing effects. For a changing tempo, work in separate steady sections.
+3. Compare the center (L+R) and sides (L-R) in the bass and upper bands. Compare the decay after the hit with the quietest part of the same beat. A wide sound can have a short tail. Adjust `--width` and `--ambience` independently from 0 to 1. For sample mode, increase the budget only in the band with repetitive or missing detail.
+4. Keep a baseline. Render a new pass, compare the same intervals, then check a second section for regressions. Check preview length against the input and listen for doubled attacks or abrupt cuts. Deliver the preferred version and any remaining limitations.
+
+See [the technique notes](docs/techniques.md) for pulse envelopes, tone tracking and preview limits. Manual edits to ready.js need playback in Strudel. The CLI preview reflects the generated score before those edits.

@@ -14,7 +14,9 @@ Compare the same passage starting at 0:19.2. Open the raw code file and paste th
 
 The standard CLI generates the first arrangement from a local recording using `audio2strudel input.mp3 out --bpm 100 --budget 72 112 56`. The standalone file is large. Allow time for it to load.
 
-The second is an experiment outside the CLI. To regenerate it, copy hidden-original.mp3 to original.mp3 and run `python transcribe.py` here with NumPy, SciPy and FFmpeg installed. It tracks up to 17 spectral peaks every 75 ms, joins stable tones, and estimates four noise bands every 37.5 ms. Adjust bassLevel, leadLevel and textureLevel at the top of the score. Set width and ambience between 0 and 1 for stereo spread and reverb. The sub stays centered. Each noise band uses two independent oscillators. The dense score can take time to parse. Some attacks and pitch changes still sound stepped. The previews are offline renders. Browser playback may differ.
+To try both modes on this recording, run `audio2strudel examples/midtempo/hidden-original.mp3 demo --bpm 100 --mode both --compare` from the repository root. The archived previews predate CLI integration. Re-encoding and normalization can change the result. The original standalone experiment is preserved in transcribe.py.
+
+The synth tracks up to 17 spectral peaks every 75 ms, joins stable tones, and estimates four noise bands every 37.5 ms. Adjust bassLevel, leadLevel and textureLevel at the top of the score. Set width and ambience between 0 and 1 for stereo spread and reverb. The sub stays centered. Each noise band uses two independent oscillators. The dense score can take time to parse. Some attacks and pitch changes still sound stepped. The previews are offline renders. Browser playback may differ.
 
 ## Edge by REZZ
 

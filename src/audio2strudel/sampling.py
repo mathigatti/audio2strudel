@@ -176,11 +176,15 @@ def pattern(name, notes, gains):
     return f"  s(`{part}`).gain(`{vel}`)"
 
 
-def arrange(source, output, bpm, budget):
+def load_audio(source, bpm):
     x = read(source)
     if len(x) < SR // 2 or not np.isfinite(x).all() or np.max(abs(x)) < 0.0001:
         raise ValueError("Use at least half a second of audible material")
     bpm, offset = grid(x, bpm)
+    return x, bpm, offset
+
+
+def arrange(x, output, bpm, offset, budget):
     hop = SR * 30 / bpm
     # Keep exact loops at their original bar count even with an early attack.
     bars = max(1, int(np.ceil(len(x) / (8 * hop) - 0.001)))

@@ -1,6 +1,6 @@
 # audio2strudel
 
-Turn a recording into playable [Strudel](https://strudel.cc/) code with a small bank of sounds sampled from the recording itself.
+Turn audio into editable [Strudel](https://strudel.cc/) code using extracted samples, synthesized voices, or both.
 
 ## Listen · Hidden by Alex-Productions
 
@@ -10,36 +10,40 @@ Full track, 3:22 at 100 BPM. [Play the two arrangements and read the credits](ex
 
 **Edge by REZZ** · [12 bars of hand-tuned Strudel synthesis](examples/midtempo/edge.strudel). No samples.
 
-## The Entertainer, synth-pop edit
-
-**[Original mix](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/neon.mp3) · [Rebuilt preview](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/neon-preview.mp3) · [Strudel pattern](examples/neon.strudel)**
-
-16 seconds at 120 BPM. Listen for the octave lift at 0:08. The converter rebuilds the loop with 56 samples.
-
-We [synthesized every sound](examples/neon.py) for this demo using the opening theme from Scott Joplin’s [1902 score](https://www.loc.gov/item/2023864238/).
-
 ## Hello world
 
-With Python 3.10+ and FFmpeg on your PATH, run these commands in a virtual environment.
+Install Python 3.10+ and FFmpeg. Run these commands in a virtual environment.
 
 ```sh
 git clone https://github.com/mathigatti/audio2strudel.git
 cd audio2strudel
 python -m pip install .
-audio2strudel examples/neon.mp3 out --bpm 120 --budget 12 32 12
+audio2strudel examples/pulse.mp3 out --mode both --compare --bpm 100 --budget 4 8 4
 ```
 
-Paste **all of `out/ready.js`** into [strudel.cc](https://strudel.cc/) and press play. Try muting the high band by changing its gain to zero. The output also includes the WAV kit, a readable pattern and a Python-rendered preview.
+Open **out/compare.html** locally. Keys 1, 2 and 3 switch between the source, samples and synth at the same position. Paste all of either **out/samples/ready.js** or **out/synth/ready.js** into [Strudel](https://strudel.cc/). Each folder includes a Python-rendered preview.wav.
 
-For your own recording, run `audio2strudel song.mp3 my-song`. Use a new output folder each time. MIDI files also work and produce note patterns.
+| Goal | Command |
+| --- | --- |
+| Reuse sounds from a recording | `audio2strudel song.mp3 kit --mode samples` |
+| Use oscillators and noise only | `audio2strudel song.mp3 tones --mode synth --width 0.9 --ambience 0.6` |
+| Compare both versions | `audio2strudel song.mp3 demo --mode both --compare` |
+| Convert MIDI notes | `audio2strudel notes.mid score` |
 
-Two smaller loops use a 16-sample budget. Try [Pulse](examples/pulse-preview.mp3) and [Glass](examples/glass-preview.mp3).
+Use a fresh output directory. Single modes put ready.js directly inside it. Samples is the default. Set `--bpm` if automatic timing drifts. Steady 4/4 works best. The synth follows spectral peaks and can sound stepped. It does not separate vocals. Preview audio can differ from the browser.
 
-## How it works
+**Sharing** · Sample banks and sample-mode code contain source audio. Every comparison embeds the original. Check permissions before publishing any arrangement.
 
-The converter groups similar eighth notes within three frequency bands and picks representative samples. The budget caps the number of low, mid and high sounds. Steady 4/4 electronic tracks work best. Sustained notes can sound choppy.
+## Python and Codex
 
-Runs locally without model downloads or API keys. Use the [Codex skill](SKILL.md) or call `from audio2strudel import convert` and then `convert("song.mp3", "my-song")`. Generated code embeds audio, so only share material you can redistribute.
+```python
+from audio2strudel import convert
+folder = convert("song.mp3", "demo", mode="both", compare=True)
+```
+
+The CLI runs locally without Node, external model downloads or API keys. For Codex, install the entire repository as the [audio2strudel skill](SKILL.md). The skill adds a listening workflow when the agent has audio perception. [Technique notes](docs/techniques.md) cover stereo width, pulse envelopes and the offline renderer.
+
+Run `python tests/clean_install.py` to install in a temporary environment and run the tests. More demos include [Glass](examples/glass-preview.mp3) and [The Entertainer](examples/neon-preview.mp3), a [synth-pop edit](examples/neon.py) of Joplin’s [1902 score](https://www.loc.gov/item/2023864238/).
 
 ## References
 
