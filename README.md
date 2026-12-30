@@ -1,6 +1,6 @@
 # audio2strudel
 
-Turn audio into editable [Strudel](https://strudel.cc/) code using extracted samples, synthesized voices, or both.
+Turn audio into editable [Strudel](https://strudel.cc/) code using extracted samples, synthesized sounds, or both.
 
 ## Demo
 
