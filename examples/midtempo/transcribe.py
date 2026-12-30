@@ -68,19 +68,30 @@ with open('synth.strudel','w') as out:
 setcpm(100/4)
 const bassLevel = 1
 const leadLevel = 1
-const textureLevel = 1
+const textureLevel = 1.12
+const ambience = 1
+const width = 1
 const bands = [[450,1200],[1200,2800],[2800,5700],[5700,11000]]
 const voice = ([hz,level,ticks]) => {
   if (hz <= 0) {
     const [lo,hi] = bands[-hz]
-    return pure({s:'white',hcutoff:lo,cutoff:hi,gain:level*textureLevel,
-      attack:.002,decay:.036,sustain:.64,release:.008,room:.08})
+    // Independent filtered noise on each side keeps the upper bands diffuse.
+    const spread = lo < 1200 ? .32 : .44
+    return stack(...[-1,1].map(side => pure({
+      s:'white',hcutoff:lo,cutoff:hi,gain:level*textureLevel*.707,
+      attack:.002,decay:.036,sustain:.64,release:.013,
+      room:.23*ambience,pan:.5+side*spread*width
+    })))
   }
   const bass = hz < 130
-  return pure({s:'sine',freq:hz,gain:level*(bass?bassLevel:leadLevel),
+  const spread = hz < 350 ? .28 : hz < 900 ? .43 : .485
+  const position = Math.tanh(2*Math.sin(hz*.038))
+  const body = hz < 350 ? 1.02 : 1.11
+  return pure({s:'sine',freq:hz,gain:level*(bass ? bassLevel : leadLevel*body),
     clip:ticks,attack:bass ? .009 : .005,decay:.068,sustain:.95,
-    release:bass ? .014 : .011,room:bass?0:.1,
-    pan:bass ? .5 : .5+.22*Math.sin(hz*.018)})
+    release:bass ? .014 : .032,
+    room:ambience*(bass ? 0 : hz < 350 ? .14 : .31),
+    pan:bass ? .5 : .5+spread*position*width})
 }
 // Each bar contains 64 time slots. Events are [Hz or noise band, gain, length].
 const score = [""",file=out)
