@@ -2,17 +2,28 @@
 
 Turn audio into editable [Strudel](https://strudel.cc/) code using extracted samples, synthesized sounds, or both.
 
+**Experimental.** So far, we’ve only tested the full workflow on a handful of individual techno tracks.
+
 ## Demo
 
 [![Watch the demo](docs/demo.png)](https://youtu.be/OhIo_IrXG04)
 
-## Listen · Hidden by Alex-Productions
+## Automatic conversion vs. Codex
 
-[Original](examples/midtempo/hidden-original.mp3) · [240 extracted samples](examples/midtempo/hidden-strudel.mp3) · [Pure synthesis](examples/midtempo/hidden-synth.mp3)
+The CLI runs locally on its own. Codex can run the same commands, listen when audio tools are available, and edit the generated code or build a custom synth patch.
 
-Full track, 3:22 at 100 BPM. [Play the two arrangements and read the credits](examples/midtempo/README.md). The sample-free version is an experimental spectral transcription.
+| Feature | CLI alone | With Codex | Examples |
+| --- | --- | --- | --- |
+| Extract samples | Yes | Yes | Hidden · [Original](examples/midtempo/hidden-original.mp3) / [240 samples](examples/midtempo/hidden-strudel.mp3) |
+| Synthesize sounds | Yes | Yes | Edge · [Automatic](examples/midtempo/edge-auto.mp3) / [With Codex](examples/midtempo/edge-codex.mp3) |
+| Generate Strudel code | Yes | Yes | Hidden · [Listen](examples/midtempo/hidden-synth.mp3) / [Read the code](examples/midtempo/hidden-synth.strudel) |
+| Compare by ear | No | With audio access | Edge · [Hear both versions back to back](examples/midtempo/edge-comparison.mp3) |
+| Design custom synth patches | No | Yes | Edge · [Listen](examples/midtempo/edge-codex.mp3) / [Read the patch](examples/midtempo/edge.strudel) |
+| Refine timbre and effects over multiple passes | No | Yes | Edge · [Compare the bass and upper pulse](examples/midtempo/edge-comparison.mp3) |
 
-**Edge by REZZ** · [12 bars of hand-tuned Strudel synthesis](examples/midtempo/edge.strudel). To avoid redistributing copyrighted audio, this version uses no samples from the original recording.
+**Edge by REZZ** · The comparison plays the same four bars twice. The first 9.6 seconds use the automatic synth. The second pass uses a custom patch tuned with Codex. Both versions use synthesis only to avoid redistributing samples from the original recording.
+
+**Hidden by Alex-Productions** · [Full 3:22 demos, code and credits](examples/midtempo/README.md). The synth study helped develop the automatic mode. These previews were rendered offline.
 
 ## Hello world
 

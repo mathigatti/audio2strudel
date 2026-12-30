@@ -20,4 +20,8 @@ The synth tracks up to 17 spectral peaks every 75 ms, joins stable tones, and es
 
 ## Edge by REZZ
 
+[Automatic synth](edge-auto.mp3) · [Codex-assisted synth](edge-codex.mp3) · [Both, in order](edge-comparison.mp3)
+
+The automatic pass used `--mode synth --bpm 100` on a local 12-bar excerpt. Both clips cover the first four bars of that excerpt, with loudness normalization and short fades at the cut points. Listen for how the hand-tuned version separates a fast trill from the slower pulse.
+
 [Study in Strudel](edge.strudel) of 12 bars starting at 0:59.98. The bass, percussion and pulsing upper resonances were tuned by hand. The code contains no recorded audio. Rights to the composition remain with the respective rights holders. The Hidden license does not apply to this arrangement.
