@@ -38,6 +38,15 @@ Use a fresh output directory. Single modes put ready.js directly inside it. Samp
 
 **Sharing** · Sample banks and sample-mode code contain source audio. Every comparison embeds the original. Check permissions before publishing any arrangement.
 
+## How it works
+
+audio2strudel estimates the tempo or uses the BPM you provide, then builds an editable Strudel pattern in 4/4.
+
+- **Samples** splits the recording into low, mid and high frequencies. It groups similar eighth-note clips, picks one sample per group and sequences those samples on the beat grid with a volume adjustment for each hit.
+- **Synth** tracks prominent frequencies and how their levels change. It recreates sustained tones with sine waves and adds filtered noise for sounds like hi-hats and snare hits.
+
+With `--mode both --compare`, you can switch between the original and both previews without losing your place.
+
 ## Python and Codex
 
 ```python
