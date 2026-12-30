@@ -12,7 +12,7 @@ Turn audio into editable [Strudel](https://strudel.cc/) code using extracted sam
 
 Full track, 3:22 at 100 BPM. [Play the two arrangements and read the credits](examples/midtempo/README.md). The sample-free version is an experimental spectral transcription.
 
-**Edge by REZZ** · [12 bars of hand-tuned Strudel synthesis](examples/midtempo/edge.strudel). No samples.
+**Edge by REZZ** · [12 bars of hand-tuned Strudel synthesis](examples/midtempo/edge.strudel). To avoid redistributing copyrighted audio, this version uses no samples from the original recording.
 
 ## Hello world
 
