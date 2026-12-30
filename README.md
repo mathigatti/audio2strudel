@@ -2,6 +2,10 @@
 
 Turn audio into editable [Strudel](https://strudel.cc/) code using extracted samples, synthesized voices, or both.
 
+## Demo
+
+[![Watch the demo](docs/demo.png)](https://youtu.be/OhIo_IrXG04)
+
 ## Listen · Hidden by Alex-Productions
 
 [Original](examples/midtempo/hidden-original.mp3) · [240 extracted samples](examples/midtempo/hidden-strudel.mp3) · [Pure synthesis](examples/midtempo/hidden-synth.mp3)
