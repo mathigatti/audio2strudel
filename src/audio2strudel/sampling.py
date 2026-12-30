@@ -69,7 +69,7 @@ def features(frames, band):
     mono = frames.mean(axis=2)
     length = mono.shape[1]
     # Fine frequency resolution preserves tuning, shorter windows distinguish attacks.
-    lo, hi = [(16, 330), (100, 3500), (1450, 11950)][band]
+    lo, hi = [(16, 330), (100, 3500), (1450, 11950), (30, 3500), (100, 11950)][band]
 
     def spectrum(n, groups):
         w = length // n
@@ -117,7 +117,7 @@ def dictionary(features, rms, budget):
 
 
 def atoms(x, starts, hop, band, budget, active):
-    fade = round(SR * [0.024, 0.032, 0.012][band])
+    fade = round(SR * [0.024, 0.032, 0.012, 0.03, 0.024][band])
     size = round(hop) + fade
     padded = np.pad(x, ((size, size * 10), (0, 0)))
     audio = np.stack([padded[size + i : size + i + size] for i in starts])
@@ -220,7 +220,6 @@ def arrange(x, output, bpm, offset, budget):
             urls[name].append(
                 "data:audio/wav;base64,"
                 + base64.b64encode(file.read_bytes()).decode()
-                + "#.wav"
             )
     code = f"setcpm({bpm:g} / 4)\nstack(\n" + ",\n".join(parts) + "\n)\n"
     (output / "pattern.strudel").write_text(code, encoding="utf8")
