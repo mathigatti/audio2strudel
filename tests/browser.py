@@ -36,7 +36,10 @@ const post=(url,body)=>fetch(url,{method:'POST',body});
   const tap=ctx.createScriptProcessor(4096,2,1),blocks=[];bus.connect(tap);tap.connect(real);
   tap.onaudioprocess=e=>{const a=e.inputBuffer.getChannelData(0),b=e.inputBuffer.getChannelData(1);
     blocks.push(Float32Array.from(a,(v,i)=>(v+b[i])/2))};
-  await strudel.evaluate(await (await fetch('/ready.js')).text());
+  const code=await (await fetch('/ready.js')).text();
+  // Decode embedded samples first. Strudel would skip their first hit.
+  await Promise.all((code.match(/data:audio[^']+/g)||[]).map(u=>strudel.loadBuffer(u,ctx)));
+  blocks.length=0;await strudel.evaluate(code);
   await new Promise(r=>setTimeout(r,SECONDS*1000));strudel.hush();
   await post('/audio',new Blob(blocks));
 }catch(e){report(e.stack)}await post('/done',JSON.stringify(errors))})()})()</script>"""
@@ -106,12 +109,18 @@ def envelope(x):
     return np.sqrt((z * z).mean(1))
 
 
-def align(x, y):
+def align(x, y, sr):
     """Trim x to the onsets of y and return it with the lag in samples."""
-    a, b = (np.maximum(0, np.diff(envelope(v))) for v in (x, y))
-    # Playback starts within a second. Later peaks are other bars of a loop.
-    score = signal.correlate(a, b, "full")[len(b) - 1 :][:100]
-    lag = int(np.argmax(score)) * 240
+    # Samples repeat the exact waveform. Synths differ in phase, so use onsets.
+    probe = y[: min(len(y), len(x) - 8 * sr, 12 * sr)]
+    score = signal.correlate(x[: len(probe) + 8 * sr], probe, "valid")
+    lag = int(np.argmax(score))
+    near = x[lag : lag + len(probe)]
+    if score[lag] < 0.6 * np.linalg.norm(near) * np.linalg.norm(probe):
+        a, b = (np.maximum(0, np.diff(envelope(v))) for v in (x, y))
+        # Playback starts within a second. Later peaks are other bars of a loop.
+        score = signal.correlate(a, b, "full")[len(b) - 1 :][:100]
+        lag = int(np.argmax(score)) * 240
     cut = x[lag : lag + len(y)]
     return np.pad(cut, (0, len(y) - len(cut))), lag
 
@@ -136,10 +145,12 @@ def main():
     def job(first):
         target = y[round(first * bar) : round((first + step) * bar)]
         raw, errors = record(
-            f"{code}.early({first})", args.engine, len(target) / sr + 3, args.chrome
+            f"{code}.early({first})", args.engine, len(target) / sr + 8, args.chrome
         )
-        x = signal.resample_poly(raw, sr, 48000) if len(raw) else np.zeros(1)
-        return (*align(x, target), errors)
+        if errors or not len(raw):
+            return np.zeros(1), 0, errors
+        x = signal.resample_poly(raw, sr, 48000)
+        return (*align(x, target, sr), errors)
 
     with ThreadPoolExecutor(6) as pool:
         parts = list(pool.map(job, bars))
