@@ -59,7 +59,7 @@ audio2strudel estimates the tempo or uses the BPM you provide, then builds an ed
 
 - **Samples** splits the recording into low, mid and high frequencies. It groups similar eighth-note clips, picks one sample per group and sequences those samples on the beat grid with a volume adjustment for each hit.
 - **Synth** tracks prominent frequencies and how their levels change. It recreates sustained tones with sine waves and adds filtered noise for sounds like hi-hats and snare hits.
-- **Musical** estimates three drum patterns and two monophonic lines on a sixteenth-note grid. Repeated bars share a phrase. Edit the mix, notes, bar order, levels and filter cutoff in [the generated code](examples/glass-musical.strudel). [Listen to Glass](examples/glass-musical.mp3) or read the [method and limits](docs/musical.md).
+- **Musical** estimates three drum patterns and two monophonic lines on a sixteenth-note grid. Repeated bars share a line and similar passages become named sections. Reorder the song, add effects per section and edit the mix, notes and levels in [the generated code](examples/glass-musical.strudel). [Listen to Glass](examples/glass-musical.mp3) or read the [method and limits](docs/musical.md).
 
 ## Python and Codex
 
@@ -75,6 +75,7 @@ Run `python tests/clean_install.py` to install in a temporary environment and ru
 ## References
 
 - [moreAbstractLiveCoding](https://github.com/mathigatti/moreAbstractLiveCoding) inspired the instrument roles and performance controls.
+- [EP](https://github.com/bu3nAmigue/EP) inspired the song as a list of named sections.
 - [Toaster](https://github.com/StopBanning/toaster) generates live Strudel visuals and rebuilds songs from separated parts.
 - [MIDI-grep](https://github.com/dygy/MIDI-grep) transcribes recordings into editable Strudel parts.
 - [strudel-music](https://github.com/karmaterminal/strudel-music) composes and renders Strudel with an agent.

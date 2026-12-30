@@ -14,21 +14,53 @@ The role names, group controls and periodic changes are inspired by [moreAbstrac
 audio2strudel examples/pulse.mp3 performance --mode musical --bpm 100
 ```
 
-Open performance/ready.js in Strudel. In the mixer change `hat: .16` to `hat: 0`. The kick pattern in [Pulse](../examples/pulse-musical.strudel) is defined once and reused for four bars. Change one phrase to affect all four repetitions, or duplicate it and change the last entry of kickBars to 1 to vary only the ending. Bar indices start at zero. MIDI pitches use integers, `~` means rest and `@2` holds for two steps.
+Open performance/ready.js in Strudel. The code reads from the song down to the sounds:
 
-The JSON file describes the same quantized score for other tools. Editing JSON does not update the JS or WAV. The offline preview uses mono synthesis duplicated across two channels. Browser envelopes and timbres may differ.
+- `mix` sets the level of each part. Set `hat` to 0 to mute the hats.
+- `song` lists the sections in playing order. Reorder, repeat or remove names.
+- `fx` applies an effect to every appearance of a section, for example `A: p => p.lpf(500)`.
+- `kick`, `snare`, `hat`, `bass` and `lead` hold one bar per line. Drum numbers are accents. Pitches are MIDI notes, `~` is a rest and `@2` holds for two steps.
+- `sections` says which line each part plays in each bar, followed by the level of the part. Numbers start at zero.
+
+Editing a line changes every bar that uses it. The section list and per-section effects follow the way [EP](https://github.com/bu3nAmigue/EP) structures its songs.
+
+score.json describes the same score for other tools. Editing it does not update the JS or WAV.
 
 ## What is estimated
 
-- An early low-frequency pitch drop or energy loss suggests a kick. Repeated waveform attacks help find kicks masked by bass. The analysis template stays in memory. No source samples enter the output.
-- Mid and high noise levels and energy around the snare body suggest snares and hats. Simultaneous hits are difficult. Quiet hats may disappear.
-- The strongest remaining peaks in two ranges suggest bass and lead pitches. Consecutive equal notes merge within a bar. This can hide repeated attacks or mistake harmonics for melody.
-- Each part gets an estimated bar level. Relative high-frequency energy drives one shared low-pass cutoff per bar. These are performance controls. The method cannot identify the original effects chain, recover chords, separate stems or follow a changing tempo.
+- **Kick.** A fast rise between 70 and 250 Hz, helped by similarity to the average low attack of the song. The average kick is subtracted before looking for bass notes. No source samples enter the output.
+- **Snare and hat.** Bursts of noise, measured with medians that ignore steady tones. A snare must keep ringing after the click.
+- **Doubtful drum hits** lean toward what the four bars on each side play at that step.
+- **Bass and lead.** The strongest harmonic series in each range, followed with a penalty for changing notes. A repeated note is kept when it has a clear new attack.
+- **Sections.** Bars that are nearly the same become one line, then groups of four bars that sound alike share a letter. Small fills can disappear. Sections are counted from the first bar.
+- **Mix.** Part levels are chosen so that their sum has the energy of the recording in seven bands, staying near a general mix.
+
+The method cannot recover chords, effects chains, separate stems or changing tempo. Harmonics can still pass for melody.
 
 Use `--mode all --compare` for all three renderings. The musical score prioritizes editing. Sample playback generally retains more of the source timbre. Spectral synthesis retains more simultaneous partials.
 
 ## Development checks
 
-The fixtures in examples/build.py supply known reference patterns. Pulse has 12 kicks and 8 snares. Glass has 20 kicks and 8 snares. Tests check the positions, selected pitches, phrase expansion and deterministic rendering. These loops were used for tuning and are not independent accuracy estimates.
+Nothing below runs in the normal test suite.
 
-On the supplied 100 BPM Hidden example, the musical code takes about 14 KB and the spectral version about 829 KB. This difference includes the reduction to five parts. Only exact repeated phrases share an index. Different dynamics can use the same phrase with different bar levels.
+```sh
+python tests/evaluate.py --seeds 2000 2030            # labelled random loops
+python tests/similarity.py song.mp3:100 other.mp3:126  # real recordings, no labels
+python tests/browser.py performance --engine DIST      # records ready.js in Chrome
+```
+
+DIST is the dist folder of the `@strudel/web` package. browser.py plays the code in muted headless Chrome, reports Strudel errors and writes browser.wav.
+
+F1 on 30 random loops that were not used for tuning, compared with the first detector:
+
+| Part | First | Current |
+| --- | ---: | ---: |
+| Kick | 0.74 | 0.92 |
+| Snare | 0.82 | 0.91 |
+| Hat | 0.48 | 0.92 |
+| Bass | 0.66 | 0.89 |
+| Lead | 0.77 | 0.83 |
+
+On six excerpts of commercial and CC tracks, all used for tuning, bass pitch similarity went from 0.86 to 0.88 and the band balance error from 3.2 to 2.5 dB. Midrange pitch similarity went from 0.77 to 0.76.
+
+**These numbers do not mean that it sounds better.** In blind listening by a model on 38 seconds of Hidden, the current version won on drums and the first one won overall, because of its bass and lead. No person has judged it yet.
