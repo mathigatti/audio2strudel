@@ -1,0 +1,81 @@
+// Edge by REZZ. Study of a 12-bar excerpt, 00:59.98–01:28.78. All sounds synthesized.
+// Native Strudel voices. Gates are mini-notation patterns of gains.
+const punch = (gate) => stack(
+  gain(mini(gate)).freq(57).s("sine").penv(22).pattack(0).pdecay(.042).psustain(0)
+    .attack(.001).decay(.205).sustain(0).release(.018).mul(gain(.83)),
+  gain(mini(gate)).s("white").hpf(1200).lpf(6900).decay(.016).sustain(0).mul(gain(.22))
+)
+const snap = (gate) => stack(
+  gain(mini(gate)).freq(198).s("sine").penv(5).pdecay(.02).psustain(0)
+    .decay(.105).sustain(0).mul(gain(.34)),
+  gain(mini(gate)).s("white").hpf(960).lpf(11500).decay(.16).sustain(0)
+    .room(.13).mul(gain(.6))
+)
+// Narrow resonances pulsing at the sub frequency. Each voice has its own pitch glide.
+const cricket = (pattern,rate,level) => {
+  const pulse = p => p.tremolo(rate).tremolodepth(.99).tremoloshape('sine')
+    .tremolophase(.55).attack(.042).decay(.214).sustain(.002).release(.008)
+  return stack(...[
+    [1175, .027, .53], [2175, .047, .62], [2425, .042, -.54],
+    [4530, .045, .57], [4710, .027, -.49], [7060, .027, -.47],
+    [9530, .022, .29]
+  ].map(([hz,amp,glide]) =>
+    pulse(gain(mini(pattern)).freq(hz).s("sine").penv(glide).pdecay(.23).psustain(0)
+      .fm(.7).fmh(69/hz).mul(gain(amp*level)))
+  ),pulse(gain(mini(pattern)).s("white").hpf(6200).lpf(11200).mul(gain(.12*level))))
+}
+// A second high-frequency pulse follows each eighth by one sixteenth.
+const heartbeat = (pattern,level) => stack(
+  gain(mini(pattern)).s("white").hpf(6100).lpf(10600)
+    .attack(.008).decay(.058).sustain(0).release(.003).mul(gain(.21*level)),
+  ...[[6420,.045],[7030,.037],[7340,.029],[7845,.021]].map(([hz,vol]) =>
+    gain(mini(pattern)).freq(hz).s("sine").fm(.71).fmh(115/hz)
+      .attack(.009).decay(.072).sustain(0).release(.003).mul(gain(vol*level)))
+)
+const iron = (gate) => stack(
+  gain(mini(gate)).s("white").hpf(5200).lpf(10900).attack(.006).decay(.145)
+    .sustain(.025).mul(gain(.112)),
+  ...[[6420,.039],[7030,.031],[7340,.033],[7845,.025],[9583,.024]].map(([hz,vol]) =>
+    gain(mini(gate)).freq(hz).s("sine").fm(.74).fmh(121/hz)
+      .attack(.01).decay(.15).sustain(.04).mul(gain(vol)))
+)
+// Separate partials give the upper harmonics a faster decay than the sub.
+const growl = (hz,gate,bright=1) => stack(...[
+  [1,.32,.115,.25],[2,.42,.055,.24],[3,.30,.053,.20],
+  [4,.188,.047,.163],[5,.118,.04,.129],[6,.08,.036,.107],
+  [7,.041,.03,.09],[8,.024,.03,.084]
+].map(([n,level,rise,fall]) =>
+  gain(mini(gate)).freq(n*hz).s("sine").attack(rise).decay(fall).sustain(0).release(.012)
+    .mul(gain(level*(n>3?bright:1)))
+))
+const rasp = (gate) => gain(mini(gate)).freq(144.6).s("sine").fm(4.6).fmh(2.51)
+  .hpf(440).lpf(3100).attack(.012).decay(.136).sustain(0)
+  .mul(gain(.025))
+const wire = (line) => stack(
+  freq(mini(line)).s("sawtooth").lpf(5100).hpf(1700)
+    .attack(.003).decay(.108).sustain(.08).room(.14).gain(.122),
+  ...[
+  [1,.018],[2,.025],[3,.061],[4,.059],[5,.032],[6,.028],[8,.02]
+].map(([n,level]) => freq(mini(line)).mul(freq(n)).s("sine")
+  .attack(.004).decay(.34).sustain(.15).release(.085).room(.12).gain(level)
+))
+
+setcpm(100/4)
+const gate = p => '<' + Array(9).fill('['+p+']').join(' ') + ' ~ ~ ['+p+']>'
+const duck = .49
+const color = 1.1
+const chirpLevel = .86
+const rebound = .94
+const rootHz = 36.15
+stack(
+  punch(gate('1*4')),
+  snap(gate('~ 1 ~ 1')),
+  growl(rootHz,gate('['+duck+' 1]*4'),color),
+  rasp(gate('[~ 1]*4')),
+  cricket(gate('[.36 1 .23 1]*2'),rootHz,chirpLevel),
+  heartbeat('<[[.09 .21 .14 .4]*4] [[.46 1.04 .53 1.22]*4] [[.46 1.04 .53 1.22]*4] [[.34 .81 .46 1.02]*4] [[.34 .81 .46 1.02]*4] [[.34 .81 .46 1.02]*4] [[.34 .81 .46 1.02]*4] [[.15 .38 .24 .55]*4] [[.15 .38 .24 .55]*4] ~ ~ [[.46 1.04 .53 1.22]*4]>',rebound),
+  iron('<[.085*8] [1*8] [1*8] [.77*8] [.77*8] [.77*8] [.77*8] [.36*8] [.36*8] ~ ~ [1*8]>'),
+  gain(mini('<~ [.12 ~ ~ ~] ~ ~ ~ [.09 ~ ~ ~] ~ ~ ~ [.14 ~ ~ ~] ~ [.13 ~ ~ ~]>')).s("white").hpf(2700).attack(.001).decay(.61).sustain(0).room(.2),
+  gain(mini('<[~ ~ ~ ~ ~ ~ ~ .084] ~ ~ ~ [~ ~ ~ ~ ~ ~ ~ .084] ~ ~ ~ [~ ~ ~ ~ ~ ~ ~ .084] ~ ~ ~>')).freq(290).s("sawtooth").lpf(1150).attack(.22).release(.15),
+  wire('<~ ~ ~ ~ ~ ~ ~ ~ ~ [293@2 293@2 293@2 293@3 220@4 349@3] [293@2 293@2 293@2 293@2 293@2 293@2 311@3 ~] ~>')
+)

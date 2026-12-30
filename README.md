@@ -2,7 +2,15 @@
 
 Turn a recording into playable [Strudel](https://strudel.cc/) code with a small bank of sounds sampled from the recording itself.
 
-## Listen · The Entertainer, synth-pop edit
+## Listen · Hidden by Alex-Productions
+
+[Original](examples/midtempo/hidden-original.mp3) · [240 extracted samples](examples/midtempo/hidden-strudel.mp3) · [Pure synthesis](examples/midtempo/hidden-synth.mp3)
+
+Full track, 3:22 at 100 BPM. [Play the two arrangements and read the credits](examples/midtempo/README.md). The sample-free version is an experimental spectral transcription.
+
+**Edge by REZZ** · [12 bars of hand-tuned Strudel synthesis](examples/midtempo/edge.strudel). No samples.
+
+## The Entertainer, synth-pop edit
 
 **[Original mix](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/neon.mp3) · [Rebuilt preview](https://raw.githubusercontent.com/mathigatti/audio2strudel/main/examples/neon-preview.mp3) · [Strudel pattern](examples/neon.strudel)**
 
