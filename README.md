@@ -99,6 +99,18 @@ The CLI runs locally without Node, external model downloads or API keys. For Cod
 
 Run `python tests/clean_install.py` to install in a temporary environment and run the tests. More demos include [Glass](examples/glass-preview.mp3) and [The Entertainer](examples/neon-preview.mp3), a [synth-pop edit](examples/neon.py) of Joplin’s [1902 score](https://www.loc.gov/item/2023864238/).
 
+## Two modules
+
+- `audio2strudel` turns audio into Strudel code.
+- `trackmir` listens: risers, drops, sidechain, opening filters and wobble, from separated stems. It knows nothing about Strudel, so it can move to its own package.
+
+```python
+from trackmir import risers, sidechain
+risers(drums + other + bass, bpm=100)   # [{"kind": "riser", "start": 52, "end": 95, "rise": 30.6}]
+```
+
+On 24 synthetic tracks not used for tuning it found 10 of 10 risers, 9 of 10 drops, 9 of 9 wobbles and 8 of 9 sidechains. Sidechain is the weak one: 4 false alarms in 15 tracks, all with offbeat synths. Real songs are harder and have not been measured.
+
 ## References
 
 - [moreAbstractLiveCoding](https://github.com/mathigatti/moreAbstractLiveCoding) inspired the instrument roles and performance controls.
