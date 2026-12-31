@@ -10,31 +10,53 @@ Rebuild the sounds of a recording as short [Strudel](https://strudel.cc/) code t
 | Edge · REZZ | [Open in Strudel](https://strudel.cc/#~eNqNVk1v4zYQvftXDHyStlqG-qA-gu4iBdqip6LoNfBBluhYiCx5RTpB9pDf3pmhJUuOAxSGZFqk-GbeezP03R082Ma2Gv6onzR4_-qfP_0ABr09Na2F18buwbx1dm9Wd3fwZ38aYFsOBvod2L2GeuiPAv7uwZSHY6uNgH8GbQxUdmh_0Z3VA9gejm35FkC1LzuEKKE7HbZ6CODISxsL5VPZdGJltK2OBy-UEu4g8VeE-BtUJ2P7A7yWL_qeMdvGWGgMj40ddPeEMWI8uqz2sC-HQ981VQAHXZrToGtoOl466Kof6lXVd_g67QbfwOt6qw1GUg62KVvjw7fvQM_chC-Mtz4ZPax9MS7xprWr8171cDoY3MzYsnr2VgAY9nNTPd_DrmxbA7sBw4-UJCaUgr9-UkSZhIPBtQy2LsMvyZrRTNNpQtPdixdlOKh1Vb55QuK4tIwgZJj74vw8wreQIOTPk76o2uboicQXg24xfY1rY1yKhPWD9dYiVPcixe3b0tKcTBGgN5bo90KRZn6AIWEUr_vGag5pf9x5oZJyApTREnLcKpptJfKYd0IiTFcOqFvXNwal72rY9vXbHCRagLQ4yiWNLslGE3b8MdlILIDjhIHPrMa8O0LZoUHvtcTstG98ZvkrDaanagILkwXamaNkjhZOaR60Ra2bCv1n79Hi--ZpD7-j5fvjES1YWrbgbtA_Trqr3sby2ZaGTEBu9NaP71BnG2Q9gEeRBhAGIHK8cCgSvCL6EUUbzKGu2aDeV8zeF1gDh77tvTil8M6_an20ey-cEzmlpi6ZEX0Xs0SjhbL8ouwi5SgZU2bzl53FJKrnp6E_obj7hvMZxf0gbXYl7Rw7nMPIeKLWWce8an10W__6-P6QAgM8hHIDj26YwPtDGG3gHd6_z3XOr6phSxFhSDT64S3cg9YOVlNdkzhY1k6cOvySszB5EYSByNNAZPit8DuJAhEVgQhzvPCZzGK8JcXGx3ivtWKg9aMUqYSQxOZFrtyTWbknswyWKUwaFelFo5C3IYoTppr3E7TgWGNeigaGbLyzb0dMJ4zq7Xpe_FPW2ICePuuMTMX1xCXOhZWSMcw859h2B0-S8XYHR-jZIKTwiYy0xSPopW8qHbhDZzvo0u5HKfgHhYVvITgVEkdk-IETlR-yqCJ3dlNst3MYyj9vhhHW83ZNGTtXKdglDzH6KGcbkZG4FhWKzLJnGUpN6makd-T05gsnZIFmkIpmyQUqJxfQLaQ3Qppge_BN0qZYW3wvIrqrzD1fFrhS_rlREXtjo5IXqyw7UsRl4_gak3L1cZ1XKNWiFtWtNitiNRc1X2CliDUHe4cZXIRwxWYEy-Z1H11V5KzslTuBnCK8XwZ1MkXu9Igy1oIkIGbzJKDeyJckJpnUtCAhcleWMqUBrSWOVXHWiSWh6ZhfTYj_jFU4y7IZz4jw6oz4EPKShMyRsIi7WNB9OdTC2Xm6PLrVLbYnbggIdop15b7H5FCSxdiInOdUIN1naax08lX6iZlkXCzlYMjyBiSVgrO5TJKPYNz5HFYxw7riMb0mkuEu5p0Qc_mJcf8vlckNKvH8qJOH0WpjYjnmFLEZuKYTskhMoyi8Mgs5THJfwDESQFTQLFMjC_dE3WTmpdm6_zE4OPT1B2ay7BYzGOvl4BtjLuRtk31GzPLQTYkYnO17atZc-jg0zU9N52Q_bBvrYRtdudbJ_3sDPiYDbqr-6j-8b3yF) | [MP3](examples/clones/edge.mp3) | [3.1 KB](examples/clones/edge.strudel) |
 | Canopée · Polo & Pan | [Open in Strudel](https://strudel.cc/#~eNqNVttu20YQfddXTFSgoVKG5l1yqhhOW7R9aRok6JMgIEtyJRGmSJZcWnEe_D_9jv5Yz-ySomQ7Rg2YnB0Nz87O5cxeXNC1ylUh6WdRVvW__0iyPlRFRd_TB1HObGpk0uWFokOudtTelWrXTi4u6NeqaygRTevQ-4pasa8LCflDI9uWUtUUP8hSyYZURXUh7mxKd6LcShJUdvtENjbV2jRXJLYiL51JK1Va763L-CKcTXiLXz7-9cenN9RUXZnRTZ7ekNoJRRtRFC3jhgH9_hXAhaiNd4LaXdUoykRzg8-qvU1ttVHQdptNIW1KpKzhXVG1ebll7ymcpFXZ4pOm27f0llol0htrQlRWSlrTjfcqnM6c1priCwmpluWt5c8hZDIVd5bjXkYzRyj9mePGWOyqIoPoQextvBgQHaDz0nJnTlrkteXPnK1eO5EfzWzsiE0Ou1xJveOu3li-C-MCgrdgadjQC8_QepQwmg8oq3vSQOtXPpASBggZIKn_tjyDGGjEo9tuOMIHj9E9Jz7BrvPy5gQ6GKB9A-3759BjGKLHUfCcMQ6xd4zDEtuYjej-hRessTjVzAchWkP_wnPH9RXcKgRShzjNAEZkvPQeeOmdB2A-5sp_LlfePNA-mupYsk_32oWQ0u_m_K89GOtFZJmljR1keQzy5VMpdOcLVL6p_Z_efULpi2JfoTgF1V0jiSHRNkWX3sjMHko-64oCjdHta6pKCGixNEXvtX1lJ6J9orCXK5H41wFt_OsIyaTVllfZsJK8gioirZesp_NPcE4TXxy2a2XDzSEalYuitVaeTah6PNwo4qfn89MN1_03Y3nEfcNMV44HcJhq9OkQK-gD1gfhoH-cHYOpowjzeQT7I0qNAPbxDdyxjLlgYKZfvSWXRRidNNoTfQZ4X7sZfwO_T9-fH3979_4NEiJJNbnIqJaaLZkGq7qWGeUlZZVSkGS-3YFUf2QqbIs8kyDFEvQmb2Vzx_ZN1qdSy5xMpC8N7E1giwTNsUp8OwvsLYuS33ai1aPJ1bRHaHZ3arcHwuflytNhOv-_XyM-Kw-y50RPPv2Hts-iwPrsG_Pr1efeHVOpfKCVcxldx8YGRaNf_nW4no5Hr2H3hd5e0RenVU2XKsuc5qSNQ1BMIwspWiaAqC8QZ44SMTCqkfsEs-6ItNlbTEGb_UHcyp6Ap4O1zsZoe-zl6dKl1WvfCcm99tAYvAqcgF77OOprDxL0PjMBl6aZGUhZ6HD74CdODsxiYgwdV1Y63GLnNs5cwzHqKOJHd226b5hC06UTLAgdFMXk-GgV9upEFXjs2Sh7gQboj1k1W1GeUgQKmHkkqbK7N5iM4sBznrz4pU2LlyQwjcOXXMCCKWmLcHLwuLE4XlYfY4tTZuJl6naGv5MY4nSYkTY_1iZQ3-ASkC7IYw4ecfG-1EyiSSU2GnfRv_1136WmrM560w1cw9x8NpQSHyJB_1V7TYjtM95Pl2lMSYTeitBYCGwac2ZnpzT_zW39xUJv-xQsN2garikJ0MLoYRmapoVOb_B_8N1L73gsTlnDZEIpiKMfBpu8GZiDqo0xEs3xuI-SNGYIk3BwQhxUVakdHCmrnHvLMzcUM1b11I8hnfLwchXrfteF7A_i1fSB-0EcDv6LnN3SDmFPZmYE4cEdw1mcbPdMVLyFP8CCK1Ckrbk7tgfJ0_KQp3Kg5GEkDufvuQU3netLOD3vhw6i0OELhAKrrszbqrT01UZ1pdQcYgISDQGJjgEZ6ImvFv1sOblkOaecxSYPq3aC33GXhWFkpDb_KvlOwnJRWwiOHlpFD6wlle8BF8aLedRrNlJmifFj5lRNkiuenBPT9Pr6a-u7gm34YDb5DwJlbzA) | [MP3](examples/clones/canopee.mp3) | [3.1 KB](examples/clones/canopee.strudel) |
 
-These use synths only, with no audio from the records. A coding agent wrote them by listening, measuring and editing the code again. No neural net was trained.
+These use synths only, with no audio from the records. Coding agents wrote them by listening, measuring and editing the code again. No neural net was trained: the agents are existing models, and what improves is the code. See [what we used](#what-we-used).
 
-**Experimental.** Four bars at a time, and each clone takes an agent many rounds. It is not a one-command conversion.
+**Experimental.** Four bars at a time, and each clone takes many rounds, with a person choosing between versions. It is not a one-command conversion, and results vary from sound to sound.
+
+## What we used
+
+| Role | Tool |
+| --- | --- |
+| Writes the code, measures and decides what to try | Claude Code with Claude Opus 5.6 |
+| Listens: describes sounds and compares versions blind | Codex CLI 0.180 with gpt-6.3-astra, low effort |
+| Separates drums, bass and the rest | Demucs (htdemucs) |
+| Plays the code | Strudel 1.4.0 in Chrome, on a Linux laptop without a GPU |
+| Has the last word | A person |
+
+This is the only setup we have tried. Claude Code cannot hear audio, so Codex does the listening. **We have not tested Claude alone, Codex alone or other models**, so we do not know how much each part matters. If you try another combination, please open an issue with the result.
+
+You need your own access to both tools. Listening sends the audio to OpenAI. The measuring tools below work without any AI.
 
 ## The goal
 
 1. **Timbre first.** The sounds should feel like the same sounds, not just play the same notes.
 2. **Short code.** A person should be able to read it and change it live.
-3. **The whole track, reduced.** The arrangement can drop repeats and small variations to stay short. Clones do not do this yet: today they cover one passage.
+3. **The whole track, reduced.** The arrangement can drop repeats and small variations to stay short. The published clones cover one passage. Whole tracks with the same method are in progress.
 
 ## Clone a sound
 
-An agent such as Claude Code or Codex can follow [the method](docs/cloning.md) with the [skill](SKILL.md). These tools do the measuring:
+Point your agent to [the method](docs/cloning.md) and the [skill](SKILL.md). These tools do the measuring:
 
 ```sh
 python -m pip install ".[clone]"
 npm pack @strudel/web && tar xf strudel-web-*.tgz   # the engine, in package/dist
 python -m audio2strudel.clone render examples/clones/edge.strudel edge.wav --engine package/dist
 python -m audio2strudel.clone compare original.wav edge.wav
+python -m audio2strudel.clone check original.wav edge.wav --bpm 100
 python -m audio2strudel.clone link examples/clones/edge.strudel
 ```
 
 - `render` plays the code through the real Strudel engine in Chrome and tells you if it is too heavy to play live.
 - `compare` shows the difference per frequency band. Use it to discard versions. Choose the final one by ear.
+- `check` lists the bars whose rhythm or level is off. Both files must start on the same downbeat.
 - `link` prints an address that opens the code in strudel.cc.
+
+The listening step is [tools/listen.sh](tools/listen.sh). It sends the files to Codex without their names:
+
+```sh
+tools/listen.sh "a is the original. How close are b and c, from 0 to 100, and what is off?" original.wav new.wav old.wav
+```
 
 ## Other ways to convert
 

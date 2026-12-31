@@ -7,7 +7,7 @@ Install with `python -m pip install .` from this skill's repository in a virtual
 
 ## Choose a deliverable
 
-- To rebuild the timbre with synths in short code, follow [the cloning method](docs/cloning.md) and use `python -m audio2strudel.clone`. Keep it readable, check its cost and test it in strudel.cc. The [clones](examples/clones) are the reference for style and length.
+- To rebuild the timbre with synths in short code, follow [the cloning method](docs/cloning.md) and use `python -m audio2strudel.clone`. Keep it readable, run `clone check`, look at its cost and test it in strudel.cc. If you cannot hear audio, ask a model that can with `tools/listen.sh`, or ask the person. Tell the person that the files go to OpenAI before the first use. The [clones](examples/clones) are the reference for style and length.
 - For a close reconstruction from the supplied recording, use `audio2strudel song.mp3 out --mode samples`. The bank contains clips of the source. Start with `--budget 4 8 4` for short loops.
 - For synthesized voices only, use `--mode synth`. This estimates partials and noise, including any vocals as part of the mix.
 - For a whole song as sections, use `python -m audio2strudel.song song.mp3 -o out`. It needs Demucs. See [whole songs](docs/song.md).

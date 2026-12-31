@@ -5,12 +5,14 @@ What worked on five electronic songs: Da Funk (Daft Punk), Edge (REZZ), Canopée
 ## The loop
 
 1. **Pick four bars** and separate them with [Demucs](https://github.com/adefossez/demucs). Fix the tempo and the start of the grid first.
-2. **Describe.** An AI that can hear lists every sound: when it plays, its wave, brightness, attack, movement and dirt.
-3. **Measure** notes, hits and level per band. Look at both spectrograms side by side.
+2. **Describe.** An AI that can hear ([tools/listen.sh](../tools/listen.sh)) lists every sound: when it plays, its wave, brightness, attack, movement and dirt.
+3. **Measure** notes, hits and level per band. Get the rhythm right before the timbre: on which sixteenth each hit falls, how long it lasts, and whether a note is a new attack or tied to the last one.
 4. **Write a recipe** based on how producers make that sound.
 5. **Try different constructions**, four or five per round. Changing how a sound is built helped far more than turning its knobs.
 6. **Compare blind** in two orders, with a near copy of the original and an old version hidden among the options.
 7. **Replace one layer at a time** in the original to find the one that hurts most, then go back to 4.
+
+Before showing a version, look at both spectrograms one above the other and run `clone check`.
 
 Stop when two rounds improve less than five points out of 100, or when a person says it is there.
 
@@ -22,11 +24,22 @@ Stop when two rounds improve less than five points out of 100, or when a person 
 - **The quiet things.** A constant hiss at -50 dB between hits made Edge feel right.
 - **Weight.** Check 40 to 250 Hz at equal loudness. Phones and AI listeners miss it.
 
+## Longer passages
+
+Early notes from two whole songs:
+
+- **A section is a `stack` of parts, and `arrange` puts them in order.** The code grows little and the cost does not grow, because one section plays at a time.
+- **Phrases must start and end whole.** Some begin one beat before the bar. Add that pickup before the part enters and mute it when the part leaves.
+- **Copy the last bar of each section.** Fills, a missing kick or a low tom announce the change. Without them the joins sound abrupt.
+- **Check every section on its own.** A good drop hid an intro that was out of time.
+
 ## Do not trust
 
+- **Average levels, for rhythm.** An intro measured well per bar while its hi-hat had 12 steps instead of 16. `clone check` finds that. It does not notice wrong notes, and it also flags the mids of sections that sound fine.
 - **A metric you optimise.** The version with the best number was once the worst by ear.
 - **An AI listener for wrong notes.** It gave the same score to a melody with three wrong notes. Check pitch by measuring.
 - **Small differences.** The same clip can move up to 17 points between orders.
+- **Scores as facts.** They come from one AI listener, with few repetitions. Use them to compare versions inside the same listening session.
 - **Dry renders.** Strudel builds reverb in the background, so an offline render has to wait for it. `clone render` does.
 
 ## Light code
