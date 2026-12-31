@@ -1,6 +1,6 @@
 """Page where a slider or a camera drives the scenes, tempo and filter of a song.
 
-python examples/use-cases/camera/build.py out/ready.js --engine STRUDEL -o camera.html
+python examples/use-cases/camera/build.py out/ready.js --scenes K,F,J --engine STRUDEL -o camera.html
 """
 
 import argparse
@@ -29,24 +29,26 @@ byEnergy({scenes})
 """
 
 
-def with_energy(code):
-    """Replace the fixed arrangement written by audio2strudel.riff."""
+def with_energy(code, scenes):
+    """Replace the fixed arrangement written by audio2strudel.song."""
     bpm = float(re.search(r"setcpm\(([\d.]+) / 4\)\n", code)[1])
-    scenes = ", ".join(re.findall(r"^const (calm|middle|strong) =", code, re.MULTILINE))
-    body = code[: code.rindex("// Reorder the scenes")]
+    body = code[: code.rindex("// Song:")]
     head = HEAD.format(slow=round(bpm * 0.75), fast=round(bpm * 1.15))
     start = body.index("\n", body.index("setcpm(")) + 1
-    return body[:start] + head + body[start:] + PLAYER.format(scenes=scenes)
+    return body[:start] + head + body[start:] + PLAYER.format(scenes=", ".join(scenes))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("code", type=Path, help="ready.js from audio2strudel.riff")
+    parser.add_argument("code", type=Path, help="ready.js from audio2strudel.song")
+    parser.add_argument(
+        "--scenes", required=True, help="Sections from calm to strong, like K,F,J"
+    )
     parser.add_argument("--engine", type=Path, required=True)
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--title", default="Song")
     args = parser.parse_args()
-    code = with_energy(args.code.read_text(encoding="utf8"))
+    code = with_energy(args.code.read_text(encoding="utf8"), args.scenes.split(","))
     engine = (args.engine / "index.js").read_text(encoding="utf8")
     template = Path(__file__).with_name("template.html")
     html = page(code, engine, args.title, template)

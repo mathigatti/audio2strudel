@@ -10,6 +10,33 @@ Turn audio into editable [Strudel](https://strudel.cc/) code using extracted sam
 
 **New · Musical mode** · [Listen to Pulse](examples/pulse-musical.mp3) · [Edit the five parts](examples/pulse-musical.strudel) · [Try the full Hidden sketch](examples/midtempo/hidden-musical.mp3)
 
+## A whole song as short code
+
+This mode writes the song as parts, sections and an order, with sounds cut from the recording. It is the easiest one to read, edit and play live.
+
+```sh
+python -m pip install demucs
+python -m audio2strudel.song song.mp3 -o out --engine path/to/@strudel/web/dist
+```
+
+```js
+const beat1 = stack(
+  s("kick*4").gain(.2),
+  s("<[snare ~ ~ ~ ~ ~ ~ snare]!3 [snare ~ snare ~]>").gain(.8),
+)
+const synth3 = loop("synth3").gain(.7)
+
+const D = stack(bass1, synth3.lpf(1000))
+const E = stack(beat1, bass1, synth3)
+
+arrange(
+  [8, D], // 0:00
+  [16, E], // 0:19
+)
+```
+
+Open **out/editor.html** to play the song, jump to a section and edit the code. Read [how it finds the sections](docs/song.md) and see [things to build with the result](examples/use-cases/README.md).
+
 ## Automatic conversion vs. Codex
 
 The CLI runs locally on its own. Codex can run the same commands, listen when audio tools are available, and edit the generated code or build a custom synth patch.
@@ -76,6 +103,7 @@ Run `python tests/clean_install.py` to install in a temporary environment and ru
 
 - [moreAbstractLiveCoding](https://github.com/mathigatti/moreAbstractLiveCoding) inspired the instrument roles and performance controls.
 - [EP](https://github.com/bu3nAmigue/EP) inspired the song as a list of named sections.
+- [livecoding-tools](https://github.com/bu3nAmigue/livecoding-tools) collects FoxDot songs and tools by bu3nAmigue. Its layered live sets are a reference for code that is easy to play.
 - [Toaster](https://github.com/StopBanning/toaster) generates live Strudel visuals and rebuilds songs from separated parts.
 - [MIDI-grep](https://github.com/dygy/MIDI-grep) transcribes recordings into editable Strudel parts.
 - [strudel-music](https://github.com/karmaterminal/strudel-music) composes and renders Strudel with an agent.

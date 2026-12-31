@@ -17,10 +17,10 @@ textarea{display:block;width:100%;height:62vh;background:#0b0f12;color:var(--t);
 <div class="row"><button id="play" disabled>▶ Tocar</button><button id="apply" disabled>Aplicar cambios</button><button id="stop" disabled>■ Parar</button>
 <label>Volumen <input id="vol" type="range" min="0" max="1" step=".01" value=".8"></label></div>
 <div id="msg" role="status">Cargando sonidos…</div>
-<div class="row blocks"><b>Partes</b><span id="mix" class="row" style="margin:0"></span></div>
+<div class="row blocks mixer"><b>Partes</b><span id="mix" class="row" style="margin:0"></span></div>
 <div class="row blocks"><b>Bloques</b><span id="song" class="row" style="margin:0;flex:1"></span></div>
 <div class="row blocks"><b></b><button id="loop" aria-pressed="false">🔁 Repetir este bloque</button></div>
-<div class="row blocks"><b>Probá</b><span id="tries" class="row" style="margin:0"></span></div>
+<div class="row blocks mixer"><b>Probá</b><span id="tries" class="row" style="margin:0"></span></div>
 <textarea id="code" spellcheck="false" aria-label="Código de Strudel"></textarea>
 <p>Ctrl+Enter aplica los cambios sin cortar la música. Ctrl+. para. Los cambios quedan guardados en este navegador.</p>
 <div class="row"><button id="save">Descargar para Strudel</button><button id="reset">Volver al original</button></div>
@@ -42,7 +42,12 @@ code.value=store()||source;
 // Read mix, song and sections from the code so the buttons always match the text.
 function parse(){
   const head=code.value.split('// SAMPLES')[0];
-  if(!/const song = /.test(head)){plan=null;return true}
+  if(!/const song = /.test(head)){
+    // Songs made of sections end with arrange([bars, section], ...).
+    const at=code.value.lastIndexOf('arrange('), blocks=[];let bars=0;
+    if(at>=0)for(const [,size,name] of code.value.slice(at).matchAll(/\[\s*(\d+)\s*,\s*(\w+)[^\]]*\]/g)){
+      blocks.push({name:name==='silence'?'–':name,at:bars,size:+size});bars+=+size}
+    plan=blocks.length?{blocks,total:bars}:null;return true}
   try{
     const p=Function('setcpm','setcps',head+'\n;return {mix,song,sections}')(()=>{},()=>{});
     let at=0;
@@ -52,7 +57,8 @@ function parse(){
 }
 function draw(){
   document.querySelectorAll('.blocks').forEach(row=>row.hidden=!plan);if(!plan)return;
-  $('mix').replaceChildren(...Object.entries(plan.mix).map(([part,level])=>{
+  document.querySelectorAll('.mixer').forEach(row=>row.hidden=!plan.mix);
+  if(plan.mix)$('mix').replaceChildren(...Object.entries(plan.mix).map(([part,level])=>{
     const b=document.createElement('button');b.textContent=part;b.setAttribute('aria-pressed',level>0);
     b.title=level>0?'Silenciar':'Activar';b.onclick=()=>edit(mute(part,level>0?0:1));return b}));
   $('song').replaceChildren(...plan.blocks.map((block,i)=>{
