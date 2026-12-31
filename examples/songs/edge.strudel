@@ -1,0 +1,124 @@
+// @title Edge (Rezz), the whole song rebuilt with synths
+// Press ctrl+enter to play. To loop one section, replace the last block with its name, e.g. drop
+setcpm(100 / 4)
+
+// A custom wave: the list is the strength of each harmonic, measured in the record
+const wave = (notes, partials) => note(notes).s("user").partials(partials)
+
+// ---- drop: drums ----
+const kick = stack(
+  note("a1*4").s("sine").penv(27).pdecay(.07).attack(.018).decay(.2).sustain(0).clip(.4).release(.03).distort(".15:.6").late(.006).postgain(1.67),
+  s("white*4").hpf(1500).decay(.022).sustain(0).late(.002).postgain(.83)
+)
+const snare = stack(
+  s("[~ white]*2").hpf(1500).lpf(8000).attack(.012).decay(.3).sustain(0).clip(1.1).postgain(.34),
+  note("[~ a3]*2").s("triangle").attack(.03).penv(-3).pattack(.05).decay(.14).sustain(0).gain(1.4).postgain(.13)
+)
+// a high D chopped at the frequency of the bass
+const metal = wave("[~ d7]*4", [.6, 1, .8, .6, .4, .28, .22]).add(note(-.2)).tremolo(36.4).tremolodepth(1)
+  .attack(.01).decay(.5).sustain(.2).release(.02).clip(.78).late(.004).postgain(.24)
+const hiss = s("white").hpf(1500).lpf(7000).attack(.01).release(.01).postgain(.033)
+const ticks = s("white*16").hpf(8000).decay(.035).sustain(0).gain("[1 .7 .8 .7]*4").postgain(0.542)
+
+// ---- drop: bass and voices ----
+const bass = wave("d1*8", [.89, 1, .86, .71, .56, .42, .29, .18, .11, .073, .049])
+  .add(note(-.2)).gain("[.6 1]*4").penv(24).pdecay(.04).attack(.008).release(.02).clip(.96).late(.001)
+  .lpf(40).lpenv(2.6).lpd(.25).lps(0).ftype("12db")
+// the growl of the second drop is the same bass with a mouth around 700 Hz
+const growl = note("d1*8").add(note(-.2)).s("sawtooth").bpf("[620 780]*4").bpq(2).distort("2:.4")
+  .gain("[.75 1]*4").attack(.01).decay(.2).sustain(.4).release(.02).clip(.9).postgain(0.582)
+
+const sing = (notes, partials) => wave(notes, partials).attack(.02).release(.04).clip(.88)
+  .fm(0.5).fmwave("white") // unstable voice, with breath
+const breath = (hits, freq) => s(hits).bpf(freq).bpq(.8).lpf(5000).clip(.85)
+const voices = stack(
+  sing("<[~@5 f4@3 ~@8] ~ ~ ~>", [.65,.49,1,.77,.23,.079,.12,.11,.11,.17,.096,.05,.071,.058,.048,.013,.015,.011,.011,.0065,.0045,.0092,.0057,.0065]).add(note(-.55)).penv(.5).pattack(0).pdecay(.4).postgain(.12),
+  breath("<[~@5 white@3 ~@8] ~ ~ ~>", 1050).attack(.015).decay(.3).sustain(.35).release(.08).postgain(.16),
+  breath("<~ [~@5 white@2 ~@9] ~ ~>", 700).attack(.2).release(.03).postgain(.05),
+  sing("<~ [~@7 d4 ~@8] ~ ~>", [.27,1,.79,.13,.084,.28,.28,.02,.045,.069,.078,.18,.068,.1,.087,.059,.05,.05,.018,.038,.024,.0077,.005,.0092]).penv(-1).pattack(.05).postgain(.05),
+  breath("<~ [~@7 white ~@8] ~ ~>", 950).attack(.02).decay(.12).sustain(.4).release(.05).postgain(.16),
+  sing("<~ ~ [~ f5@3 ~@12] ~>", [1,.098,.11,.015,.015,0,0,0,0]).add(note(-.6)).penv(.6).pdecay(.4).postgain(.039),
+  sing("<~ ~ [~ a5@3 ~@12] ~>", [1,.12,.013,.0044,0,0,0]).add(note(.2)).penv(.9).pdecay(.45).postgain(.056),
+  breath("<~ ~ [~ white@3 ~@12] ~>", 800).attack(.015).decay(.12).sustain(.4).release(.05).postgain(.14),
+  sing("<~ ~ [~@4 d4@4 ~@8] ~>", [1,.83,.25,.0071,.044,.031,.021,.0077,.005,.0068,.0079,.006,0,.0047,.012,.009,0,.005,0,0]).add(note(.2)).vib(2.2).vibmod(.45).postgain(.077),
+  breath("<~ ~ [~@4 white@4 ~@8] ~>", 900).attack(.02).decay(.2).sustain(.4).release(.1).postgain(.064),
+).late(1.75).room(0.35).roomsize(2).orbit(5)
+
+// ---- intro: a slow, deep beat ----
+const oldDrums = stack(
+  // the kick rings until the next one; the second hit is the loud one
+  note("g1@6 g1@10").s("sine").penv(20).pdecay(.035).attack(.004).decay(1).sustain(0).clip(1).gain("[.45@6 1@10]").postgain(0.667),
+  s("[~ white]*2").hpf(2200).attack(.004).decay(.11).sustain(0).postgain(0.637),                  // snare noise
+  note("[~ f3]*2").s("sine").penv(9).pdecay(.02).attack(.004).decay(.17).sustain(0).postgain(0.467),  // snare body
+  s("white*16").hpf(5500).lpf(12000).attack(.002).decay(.075).sustain(0)
+    .gain("[.65 .7 1 .65 0 .8 .7 .7 1.1 .65 .7 .8 0 .8 1 .7]").postgain(0.187)
+).mul(postgain(.62))
+const softDrums = s("yamahary30_sd:18 ~@2 yamahary30_sd:18 ~@2 yamahary30_sd:18 ~ yamahary30_sd:18 ~@2 yamahary30_sd:18 ~@2 yamahary30_sd:18 ~").clip(1.5).hpf(200).lpf(500).postgain(0.12)
+
+// ---- melody: one plucked line, four bars, played by three layers ----
+const line = "<[d4@2 d4@2 d4@2 d4@3 a3@4 e4@3] a#3*8 [a#3@2 a#3@2 a#3@2 a3@3 f3@4 d4@3] a#3*8>"
+// the last note of the first bar slides down from F
+const pluck = x => x.attack(.02).decay(.5).sustain(.55).release(.08).clip(1).gain("[.65 1]*4")
+  .penv("<[0@13 1.2@3] 0 0 0>").pdecay(.5)
+const melody = stack(
+  // brassy body: high notes and low notes have different harmonics
+  pluck(wave(line, [.39, .45, 1, .75, .27, .3, .28, .17, .22, .2, .11, .1, .09, .05, .08, .04]).mask("<[1@9 0@4 1@3] 0 [0@13 1@3] 0>")).fm(.35).fmwave("white"),
+  pluck(wave(line, [.38, .35, .75, .7, 1, .35, .55, .33, .22, .4, .17, .3, .18, .16, .16, .07]).mask("<[0@9 1@4 0@3] 1 [1@13 0@3] 1>")).fm(.35).fmwave("white"),
+  // width
+  pluck(note(line).s("supersaw").unison(5).detune(.25).lpf(3000).bpf(1100).bpq(.8)).postgain(.6),
+  // bright, short strike: without the first two harmonics it sounds like a chord
+  pluck(wave(line, [0, .1, 1, .9, .8, .2, .7, .5, .4, .5, .35, .35, .3, .25, .25, .15, .15, .15, .15, .12, .1, .1, .1, .1]))
+    .attack(.004).decay(.3).sustain(.4).fm(.15).fmwave("white").distort("1.2:.5").postgain(.6)
+).mul(postgain(0.223)).room(.45).roomsize(3).orbit(4)
+
+// the bar before each drop: a low tom in eighths
+const toms = note("d#3*8").s("sine").penv(4).pdecay(.05).attack(.003).decay(.12).sustain(0).gain("1!7 .6").postgain(0.138).mask("<0!7 1>")
+
+// a long D under every B flat of the line: together they make the chord
+const pad = notes => wave(notes, [.35, .35, 1, .63, .45, .35, .28, .28, .18, .16, .08, .07])
+  .fm(.15).fmwave("white").attack(.03).release(.12).clip(1).postgain(.167)
+const chord = pad("<~ d4 [d4@9 ~@7] [d4@13 ~@3]>")
+
+// ---- air: noise tuned to D ----
+const air = notes => stack(s("white").bpf(587).bpq(25), s("white").bpf(1175).bpq(25)).lpf(3000).clip(1).attack(.05).release(.05).postgain(0.459).mul(postgain(notes))
+const tail = s("pink").clip(1.05).attack(.05).release(.15).hpf(280).lpf("<2000 1300 900 700>").postgain(0.359).mul(postgain("<1 .75 .45 .15>"))
+
+// an uneasy hum: narrow bands of noise that ring like notes, two bars loud and two bars soft
+const ring = (freq, vol) => s("white").bpf(freq).bpq(35).clip(1.02).attack(.05).release(.1).postgain(vol)
+const hum = stack(
+  stack(ring(298, .6), ring(402, 1), ring(551, .7), ring(591, .7), ring(697, .5)).mask("<1 1 0 0>").postgain(1.33),
+  stack(ring(331, .7), ring(402, .8), ring(586, .6), ring(1175, 1)).mask("<0 0 1 1>").postgain(0.767)
+)
+const breaths = s("<~ ~ [~@2 white@2 ~@12] [~@13 white@3]>").bpf(1500).bpq(.8).attack(.15).release(.08).clip(1).postgain(.1)
+
+// ---- sections ----
+const start = air("<.55 1>")
+const intro = stack(oldDrums, hum, breaths)
+const tune = stack(toms, oldDrums.mask("<1!7 0>"), melody.mul(postgain(saw.range(.7, 1).slow(8))), chord.mask("<0!5 1 1 0>"), hum.mul(postgain(.5)))
+const drop = stack(kick, snare, metal, hiss, bass, voices)
+const dropFast = stack(drop, ticks)
+const hole = stack(melody.mask("<1 0>"), pad("<~ [d4@12 ~@4]>"))
+const calm = stack(melody.lpf("<1500 2200 3000!6>").mul(postgain(.8)), softDrums.mask("<0 1!7>").mul(postgain(.6)))
+const build = stack(toms, melody.mul(postgain(1.35)), chord, softDrums.mask("<1!7 0>").mul(postgain(.65)), ticks.mask("<0 0 1!5 0>").mul(postgain("<.22!4 .35!4>")))
+const pulses = stack(bass, metal, air("<0 0 .5 1>")).mask("<1!3 [1 1 1 0]>")
+const drop2 = stack(drop, growl.mask("<0 0 1 1>"))
+const drop2Fast = stack(drop2, ticks)
+const sparse = stack(kick, snare, bass, hiss, voices, metal.mask("<0 0 1 1>"))
+const end = tail
+
+arrange(
+  [2, start],
+  [8, intro],
+  [8, tune],
+  [8, drop],
+  [8, dropFast],
+  [2, hole],
+  [8, dropFast],
+  [8, calm],
+  [8, build],
+  [4, pulses],
+  [8, drop2],
+  [8, drop2Fast],
+  [8, sparse],
+  [4, end],
+).mul(postgain(.4))   // master volume

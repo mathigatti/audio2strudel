@@ -26,7 +26,7 @@ Stop when two rounds improve less than five points out of 100, or when a person 
 
 ## Longer passages
 
-Early notes from two whole songs:
+Early notes from [two whole songs](../examples/songs):
 
 - **A section is a `stack` of parts, and `arrange` puts them in order.** The code grows little and the cost does not grow, because one section plays at a time.
 - **Phrases must start and end whole.** Some begin one beat before the bar. Add that pickup before the part enters and mute it when the part leaves.
