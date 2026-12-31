@@ -1,6 +1,6 @@
 # Cloning a sound with synths
 
-What worked on Da Funk, Edge, Canopée, Anvil and Hidden. These are few tracks, so treat numbers as hints.
+What worked on five electronic songs: Da Funk (Daft Punk), Edge (REZZ), Canopée (Polo & Pan), Anvil (Lorn) and Hidden (Alex-Productions). These are few, so treat numbers as hints.
 
 ## The loop
 
