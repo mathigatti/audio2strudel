@@ -28,7 +28,7 @@ def main():
             root / "examples/pulse.mp3",
             "out",
             "--mode",
-            "all",
+            "both",
             "--compare",
             "--bpm",
             "100",
@@ -43,9 +43,6 @@ def main():
             "synth/ready.js",
             "samples/preview.wav",
             "synth/preview.wav",
-            "musical/ready.js",
-            "musical/score.json",
-            "musical/preview.wav",
         ):
             if not (work / "out" / name).stat().st_size:
                 raise RuntimeError(f"Empty output file {name}")

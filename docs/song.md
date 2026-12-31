@@ -1,5 +1,7 @@
 # Whole songs
 
+This mode cuts sounds from the recording. To rebuild sounds with synths, see [cloning](cloning.md).
+
 `python -m audio2strudel.song song.mp3 -o out` turns a recording into parts, sections and an order.
 
 1. **Separate.** [Demucs](https://github.com/adefossez/demucs) splits drums, bass, voice and the rest. On a CPU it takes about 1.5 times the song length. Use `--stems FOLDER` to reuse drums.wav, bass.wav, other.wav and vocals.wav.

@@ -1,6 +1,7 @@
 """Hidden at 100 BPM. Track tonal peaks and estimate the remaining noise floor."""
 import json
 import subprocess
+
 import numpy as np
 from scipy.signal import find_peaks
 

@@ -4,5 +4,5 @@ Creative Commons / Attribution 3.0 Unported License (CC BY 3.0)
 https://creativecommons.org/licenses/by/3.0/deed.en_US
 
 Source https://www.free-stock-music.com/alex-productions-aggressive-electro-cyberpunk-midtempo-hidden.html
-Audio2strudel demo adaptations of Hidden — re-encoded reference, reconstruction from 240 extracted samples, additive resynthesis from spectral analysis and an automatic five-part instrumental sketch.
+Audio2strudel demo adaptations of Hidden — re-encoded reference, reconstruction from 240 extracted samples and additive resynthesis from spectral analysis.
 https://github.com/mathigatti/audio2strudel

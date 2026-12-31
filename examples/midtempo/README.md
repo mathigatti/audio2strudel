@@ -9,17 +9,18 @@ Compare the same passage starting at 0:19.2. Open the raw code file and paste th
 | Reference, re-encoded | [MP3](hidden-original.mp3) | [Source and license](https://www.free-stock-music.com/alex-productions-aggressive-electro-cyberpunk-midtempo-hidden.html) |
 | Sample reconstruction | [MP3](hidden-strudel.mp3) | [Standalone JS with 240 embedded WAVs](hidden-samples.js) |
 | Spectral transcription | [MP3](hidden-synth.mp3) | [Strudel without samples](hidden-synth.strudel) |
-| Musical sketch | [MP3](hidden-musical.mp3) | [Five editable parts](hidden-musical.strudel) |
 
 [Music credits and modifications](credits.txt) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Keep the credits with the music and adaptations.
 
 The standard CLI generates the first arrangement from a local recording using `audio2strudel input.mp3 out --bpm 100 --budget 72 112 56`. The standalone file is large. Allow time for it to load.
 
-To try all three modes on this recording, run `audio2strudel examples/midtempo/hidden-original.mp3 demo --bpm 100 --mode all --compare` from the repository root. The archived previews predate CLI integration. Re-encoding and normalization can change the result. The original standalone experiment is preserved in transcribe.py.
+To try both modes on this recording, run `audio2strudel examples/midtempo/hidden-original.mp3 demo --bpm 100 --mode both --compare` from the repository root. The archived previews predate CLI integration. Re-encoding and normalization can change the result. The original standalone experiment is preserved in transcribe.py.
 
 The synth tracks up to 17 spectral peaks every 75 ms, joins stable tones, and estimates four noise bands every 37.5 ms. Adjust bassLevel, leadLevel and textureLevel at the top of the score. Set width and ambience between 0 and 1 for stereo spread and reverb. The sub stays centered. Each noise band uses two independent oscillators. The dense score can take time to parse. Some attacks and pitch changes still sound stepped. The previews are offline renders. Browser playback may differ.
 
 ## Edge by REZZ
+
+This is the first study. The [newer clone](../clones/edge.strudel) is closer to the record.
 
 [Automatic synth](edge-auto.mp3) · [Codex-assisted synth](edge-codex.mp3) · [Both, in order](edge-comparison.mp3)
 

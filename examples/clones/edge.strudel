@@ -1,0 +1,47 @@
+// @title Edge (Rezz), rebuilt with synths
+// Four bars of the drop. No samples. Press ctrl+enter to play, change a number, press it again.
+setcpm(100 / 4)
+
+// A custom wave: the list is the strength of each harmonic, measured in the record
+const wave = (notes, partials) => note(notes).s("user").partials(partials)
+
+const drums = stack(
+  // kick: falls from 250 to 55 Hz in 70 ms
+  note("a1*4").s("sine").penv(27).pdecay(.07).attack(.018).decay(.2).sustain(0).clip(.4).release(.03).distort(".15:.6").late(.006).postgain(1.67),
+  s("white*4").hpf(1500).decay(.022).sustain(0).late(.002).postgain(.83),
+  // snare: noise and body
+  s("white*2").hpf(1500).lpf(8000).attack(.012).decay(.3).sustain(0).clip(2.2).postgain(.34),
+  note("a3*2").s("triangle").attack(.03).penv(-3).pattack(.05).decay(.14).sustain(0).gain(1.4).postgain(.13),
+  // metallic hat: a high D chopped at the frequency of the bass
+  wave("[~ d7]*4", [.6, 1, .8, .6, .4, .28, .22]).add(note(-.2)).tremolo(36.4).tremolodepth(1).attack(.01).decay(.5).sustain(.2).release(.02).clip(.78).late(.004).postgain(.24),
+  // constant background hiss
+  s("white").hpf(1500).lpf(7000).attack(.01).release(.01).postgain(.033),
+  // noise sweep
+  s("<[~@6 white@10] [white@4 ~@12] ~ ~>").attack(.08).release(.03).bpf(1150).bpq(2).postgain(.22),
+)
+
+const bass = wave("d1*8", [.89,1,.86,.71,.56,.42,.29,.18,.11,.073,.049])
+  .add(note(-.2)).gain("[0.60 1]*4")
+  .penv(24).pdecay(.04).attack(.008).release(.02).clip(.96).late(.001)
+  .lpf(40).lpenv(2.6).lpd(.25).lps(0).ftype("12db").postgain(1)
+
+const sing = (notes, partials) => wave(notes, partials).attack(.02).release(.04).clip(.88)
+  .fm(0.5).fmwave("white") // unstable voice, with breath
+const breath = (hits, freq) => s(hits).bpf(freq).bpq(.8).lpf(5000).clip(.85)
+const lead = stack(
+  sing("<[~@5 f4@3 ~@8] ~ ~ ~>", [.65,.49,1,.77,.23,.079,.12,.11,.11,.17,.096,.05,.071,.058,.048,.013,.015,.011,.011,.0065,.0045,.0092,.0057,.0065]).add(note(-.55)).penv(.5).pattack(0).pdecay(.4).postgain(.12),
+  breath("<[~@5 white@3 ~@8] ~ ~ ~>", 1050).attack(.015).decay(.3).sustain(.35).release(.08).postgain(.16),
+
+  breath("<~ [~@5 white@2 ~@9] ~ ~>", 700).attack(.2).release(.03).postgain(.05),
+  sing("<~ [~@7 d4 ~@8] ~ ~>", [.27,1,.79,.13,.084,.28,.28,.02,.045,.069,.078,.18,.068,.1,.087,.059,.05,.05,.018,.038,.024,.0077,.005,.0092]).penv(-1).pattack(.05).postgain(.05),
+  breath("<~ [~@7 white ~@8] ~ ~>", 950).attack(.02).decay(.12).sustain(.4).release(.05).postgain(.16),
+
+  sing("<~ ~ [~ f5@3 ~@12] ~>", [1,.098,.11,.015,.015,0,0,0,0]).add(note(-.6)).penv(.6).pdecay(.4).postgain(.039),
+  sing("<~ ~ [~ a5@3 ~@12] ~>", [1,.12,.013,.0044,0,0,0]).add(note(.2)).penv(.9).pdecay(.45).postgain(.056),
+  breath("<~ ~ [~ white@3 ~@12] ~>", 800).attack(.015).decay(.12).sustain(.4).release(.05).postgain(.14),
+
+  sing("<~ ~ [~@4 d4@4 ~@8] ~>", [1,.83,.25,.0071,.044,.031,.021,.0077,.005,.0068,.0079,.006,0,.0047,.012,.009,0,.005,0,0]).add(note(.2)).vib(2.2).vibmod(.45).postgain(.077),
+  breath("<~ ~ [~@4 white@4 ~@8] ~>", 900).attack(.02).decay(.2).sustain(.4).release(.1).postgain(.064),
+).room(0.35).roomsize(2).orbit(5)
+
+stack(drums, bass, lead)

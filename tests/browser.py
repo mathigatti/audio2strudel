@@ -1,6 +1,6 @@
 """Optional: record ready.js through Strudel's own audio engine in muted headless Chrome.
 
-python tests/browser.py out/musical --engine path/to/@strudel/web/dist
+python tests/browser.py out --engine path/to/@strudel/web/dist
 The engine folder needs index.js and assets/. Playback is real time, so long scores
 are split into bar-aligned sections recorded in parallel.
 Writes browser.wav next to ready.js, aligned with preview.wav.

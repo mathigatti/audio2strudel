@@ -1,0 +1,52 @@
+// @title Da Funk (Daft Punk), rebuilt with synths
+// Four bars with the lead. No samples. Press ctrl+enter to play, change a number, press it again.
+setcpm(111.2 / 4)
+
+// ---- drums ----
+const kick = stack(
+  note("a#1*4").s("sine").penv(12).pdecay(.14).decay(.07).sustain(.62).attack(.03).release(.09).clip(.34)
+    .distort("1.6:.5").postgain(0.51),                                              // body
+  note("a2*4").s("sine").penv(19).pdecay(.02).decay(0.12).sustain(0).gain(1.2),    // punch
+  s("white*4").decay(.025).sustain(0).lpf(6000).distort("3:.35"),                   // click
+  s("white*4").decay(.2).sustain(0).clip(1.5).hpf(4500).gain(.17)                  // air
+)
+const snare = stack(
+  s("white*2").decay(.13).sustain(.2).release(.03).clip(.19).hpf(900).lpf(7000).gain(.85),
+  s("white*2").decay(.12).sustain(.12).release(.03).clip(.17).bpf(750).bpq(1.2).gain(.77)
+)
+const hat = s("[~ ~ white ~]!2 [~ ~ white white] [~ ~ white ~]").decay(.07).sustain(0).hpf(6500).late(.004)
+  .gain("0 0 .32 0 0 0 .32 0 0 0 .32 .16 0 0 .32 0")
+
+// ---- bass: a round wave that swells after every kick ----
+const bass = note("g1*4").s("user").partials([.87, 1, .52, .19, .06, .025, .012])
+  .attack(.2).release(.03).clip(.7).lpf(150).lpenv(2).lpa(.2).postgain(0.812)
+
+// ---- lead ----
+// one wave holds the note (harmonics 4, 8, 12...) and another a fourth below (3, 6, 9...),
+// so that the distortion blends them like a pedal would. It is written two octaves down.
+const wave = Array.from({ length: 160 }, (_, i) => i + 1).map(k =>
+  ((k % 4 ? 0 : 4 / k) + (k % 3 ? 0 : .35 * 3 / k)) * (k < 5 ? .6 : 1))
+
+const riff = "g3@2 a3@2 bb3@2 g4@4 f4 g4 bb4 d4@5 c4 d4 f4 bb3@5 a3 bb3 d4 g3@3"
+
+// the filter opens differently on every note: where it starts, octaves up, time to close
+const from = "430@2 450@2 450@2 450@4 1560 1690 1900 480@5 1160 1225 1300 470@5 1000 950 1050 850@3"
+const open = "0.53@2 1.68@2 1.56@2 2.24@4 0.31 0.31 0.3 1.91@5 0.41 0.32 0.47 1.55@5 0.15 0.5 0.4 0.48@3"
+const close = "0.4@2 0.47@2 0.47@2 0.75@4 0.25 0.25 0.25 0.88@5 0.25 0.25 0.25 0.85@5 0.25 0.25 0.25 0.8@3"
+
+const synth = note(riff).sub(note(24)).s("user").partials(wave)
+  .attack(.008).release(.03).penv(1.5).pattack(.07)   // slides into the note
+  .noise(.35).fm(.7).fmwave("white")                  // dirt between the harmonics
+
+const lead = stack(
+  synth.lpf(from).lpenv(open).lpa(.12).lpd(close).lps(0).lpq(9).distort("2:.4").postgain(0.361),
+  synth.bpf(from).bpenv(open).bpa(.12).bpd(close).bps(0).bpq(4).distort("3:.4").postgain(0.325),
+  synth.lpf(from).mul(lpf(2)).lpenv(open).lpa(.12).lpd(close).lps(0).lpq(2).hpf(1200).distort("2:.4").postgain(0.253)
+).slow(4).room(.06).roomsize(1).orbit(3)
+
+// ---- mix ----
+// the record is tuned 20 cents up; "pump" is the kick ducking the lead
+const pump = s("white*4").decay(.01).sustain(0).gain(.00001).duck(3).duckattack(.12).duckdepth(.5)
+
+stack(kick, snare, hat, stack(bass, lead).add(note(.2)), pump)
+  .mul(postgain(.4))   // master volume

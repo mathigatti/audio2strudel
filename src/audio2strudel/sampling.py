@@ -218,8 +218,7 @@ def arrange(x, output, bpm, offset, budget):
             file = kit / f"{name}{j:03}.wav"
             wavfile.write(file, SR, np.rint(sound * 32767).astype("<i2"))
             urls[name].append(
-                "data:audio/wav;base64,"
-                + base64.b64encode(file.read_bytes()).decode()
+                "data:audio/wav;base64," + base64.b64encode(file.read_bytes()).decode()
             )
     code = f"setcpm({bpm:g} / 4)\nstack(\n" + ",\n".join(parts) + "\n)\n"
     (output / "pattern.strudel").write_text(code, encoding="utf8")

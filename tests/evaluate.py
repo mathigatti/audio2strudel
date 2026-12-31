@@ -1,4 +1,4 @@
-"""Optional: score musical mode per instrument.
+"""Optional: score the detector per instrument.
 
 python tests/evaluate.py                       random labelled loops
 python tests/evaluate.py --seeds 1000 1040     loops not used for tuning
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from songs import make
 
-from audio2strudel.musical import ROLES, arrange, expand, extract
+from audio2strudel.detect import ROLES, extract
 from audio2strudel.sampling import grid, load_audio
 
 NAMES = {"hihat": "hat", "hh": "hat"}
@@ -41,7 +41,7 @@ def score(job):
     else:
         name = job[0].stem
         audio, bpm, offset, truth = labelled(*job)
-    patterns = expand(arrange(*extract(audio, bpm, offset)))[0]
+    patterns = extract(audio, bpm, offset)[0]
     counts = {}
     for role in ROLES:
         steps = patterns[role]

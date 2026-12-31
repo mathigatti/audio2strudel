@@ -1,4 +1,4 @@
-"""Standalone page to edit and play a ready.js made by song.py or live.py.
+"""Standalone page to edit and play a ready.js made by song.py.
 
 python -m audio2strudel.editor out/ready.js --engine path/to/@strudel/web/dist -o editor.html
 The page embeds Strudel, which is AGPL-3.0. Keep that in mind before publishing it.

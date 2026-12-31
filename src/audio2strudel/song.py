@@ -23,8 +23,8 @@ from scipy import signal
 from scipy.io import wavfile
 from scipy.optimize import nnls
 
+from .detect import HOLD, attacks, band, extract, letter, merge
 from .editor import page
-from .musical import HOLD, attacks, band, extract, letter, merge
 from .sampling import SR, grid, read
 
 DRUMS = ("kick", "snare", "hat")

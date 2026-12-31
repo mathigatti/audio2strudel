@@ -1,4 +1,4 @@
-"""Build sampled, spectral or musical Strudel arrangements locally."""
+"""Build sampled or spectral Strudel arrangements locally."""
 
 import argparse
 import subprocess
@@ -9,9 +9,7 @@ from .sampling import arrange, load_audio
 MODES = {
     "samples": ("samples",),
     "synth": ("synth",),
-    "musical": ("musical",),
     "both": ("samples", "synth"),
-    "all": ("samples", "synth", "musical"),
 }
 
 
@@ -63,10 +61,6 @@ def convert(
         folder = dst / variant if multiple else dst
         if variant == "samples":
             arrange(audio, folder, tempo, offset, budget)
-        elif variant == "musical":
-            from .musical import transcribe
-
-            transcribe(audio, folder, tempo, offset)
         else:
             from .synth import synthesize
 

@@ -1,10 +1,12 @@
 """Track spectral peaks, then schedule the same score in Strudel and Python."""
 
 import json
+
 import numpy as np
 from scipy.signal import find_peaks
-from .sampling import SR as sr
+
 from .render import render
+from .sampling import SR as sr
 
 
 def analyze(x, bars, slots, hop):
