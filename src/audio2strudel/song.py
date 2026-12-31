@@ -479,6 +479,14 @@ def process(x, effect, bar):
     return x
 
 
+def quieter(line, factor):
+    return re.sub(
+        r"\.gain\(([\d.]+)\)",
+        lambda m: f".gain({number(float(f'{float(m[1]) * factor:.2g}'))})",
+        line,
+    )
+
+
 def level(x):
     return float(np.sqrt(np.mean(x**2))) if len(x) else 0.0
 
@@ -519,7 +527,9 @@ class Kit:
                 dry[role] = x
                 text[role] = bars_text([drum_text(role, bar) for bar in bars])
         gains = balance(dry, {r: real for r in dry})
-        gains = {r: round(g, 2) for r, g in gains.items() if g >= 0.02}
+        # A single hit should not be louder than the loudest one in the recording.
+        most = float(abs(real).max())
+        gains = {r: round(min(g, most), 2) for r, g in gains.items() if g >= 0.02}
         made = sum((dry[r] * g for r, g in gains.items()), np.zeros_like(real))
         lines = [f's("{text[r]}").gain({number(g)})' for r, g in gains.items()]
         return lines, made
@@ -535,7 +545,8 @@ class Kit:
             play(x, sound, round(i * self.hop), size=round(size * self.hop))
         if not x.any():
             return [], x
-        gain = round(level(real) / level(x), 2)
+        most = float(abs(real).max())
+        gain = round(min(level(real) / level(x), most), 2)
         text = bars_text([note_text(bar) for bar in bars])
         line = f'note("{text}").s("bass").clip(1).release(.02).gain({number(gain)})'
         return [line], x * gain
@@ -551,6 +562,9 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
     names = ("drums", "bass", "other", "vocals")
     with ThreadPoolExecutor() as pool:
         sources = dict(zip(("beat", "bass", "synth", "voice"), pool.map(load, names)))
+    # Leave room for sums that are louder than the limited recording.
+    room = 0.75 / float(abs(audio).max())
+    audio, sources = audio * room, {k: x * room for k, x in sources.items()}
     pulse = sources["beat"] if sources["beat"].std() > 0.1 * audio.std() else audio
     bpm = bpm or tempo(pulse)
     eighth = SR * 30 / bpm
@@ -612,10 +626,10 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
             code[part] = [f"(n, beats) => loop('{part}' + n, beats).gain({gain})"]
         for k, block in enumerate(dict.fromkeys(examples), 1):
             label, real = f"{part}{k}", x[spans[block]]
-            # A little of what follows lets the last slice fade out naturally.
-            piece = x[spans[block].start :][: size + round(0.05 * SR)]
+            # Exactly four bars. Strudel cuts the whole file into 16 equal slices.
+            piece = real
             if part in ("synth", "voice"):
-                bank[label] = fade(piece / peak * 0.9, 0.001)
+                bank[label] = fade(piece / peak * 0.9, 0.001, 0.005)
                 dry[part, block] = (f"{part}({k})", real)
                 continue
             lines, made = [], None
@@ -626,7 +640,7 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
                 scores[label] = round(likeness(real, made), 2) if lines else 0
             if not lines or scores[label] < LIKE:
                 peak = float(abs(piece).max())
-                bank[label] = fade(piece / peak * 0.9, 0.001)
+                bank[label] = fade(piece / peak * 0.9, 0.001, 0.005)
                 lines, made = (
                     [f'loop("{label}").gain({number(round(peak / 0.9, 2))})'],
                     real,
@@ -646,6 +660,13 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
         order.append(
             sections.setdefault(tuple(items), letter(len(sections))) if items else ""
         )
+    # Hits are peakier than a mastered song. Lower everything instead of clipping.
+    peak = float(np.percentile(abs(preview).max(1), 99.95))
+    if peak > 0.95:
+        preview *= 0.95 / peak
+        code = {
+            k: [quieter(v, 0.95 / peak) for v in lines] for k, lines in code.items()
+        }
     if any('s("' in line and "loop" not in line for v in code.values() for line in v):
         bank.update({r: x for r, x in kit.hits.items()})
     pitched = any('.s("bass")' in line for v in code.values() for line in v)
@@ -692,7 +713,7 @@ def save(output, text, bank, notes, preview, bpm):
         text.replace("// SAMPLES\n", header), encoding="utf8"
     )
     (output / "score.json").write_text(json.dumps({"bpm": bpm}), encoding="utf8")
-    preview = preview * min(1, 0.95 / (abs(preview).max() + 1e-9))
+    preview = np.clip(preview, -1, 1)
     wavfile.write(output / "preview.wav", SR, np.rint(preview * 32767).astype("<i2"))
 
 
@@ -727,7 +748,7 @@ def program(code, sections, order, skip, bpm, title, lead):
         "",
         "// Plays a recording of four bars beat by beat. Pass other numbers to reorder it.",
         'const loop = (sound, beats = "<[0 .. 3] [4 .. 7] [8 .. 11] [12 .. 15]>") =>',
-        "  s(sound).slice(16, beats).end(1).clip(1).release(.03)",
+        "  s(sound).slice(16, beats).end(1).clip(1).attack(.004).release(.004)",
         "",
         "// Parts",
     ]

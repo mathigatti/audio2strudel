@@ -39,10 +39,16 @@ const post=(url,body)=>fetch(url,{method:'POST',body});
   const code=await (await fetch('/ready.js')).text();
   // Decode embedded samples first. Strudel would skip their first hit.
   await Promise.all((code.match(/data:audio[^']+/g)||[]).map(u=>strudel.loadBuffer(u,ctx)));
-  blocks.length=0;await strudel.evaluate(code);
+  await strudel.evaluate(code);
+  // Reading a large score takes seconds. Keep only the last one before playback.
+  blocks.splice(0,Math.max(0,blocks.length-12));
   await new Promise(r=>setTimeout(r,SECONDS*1000));strudel.hush();
   await post('/audio',new Blob(blocks));
 }catch(e){report(e.stack)}await post('/done',JSON.stringify(errors))})()})()</script>"""
+
+
+# Seconds that a large score may take to start.
+WAIT = 20
 
 
 def record(code, engine, seconds, chrome):
@@ -112,11 +118,16 @@ def envelope(x):
 def align(x, y, sr):
     """Trim x to the onsets of y and return it with the lag in samples."""
     # Samples repeat the exact waveform. Synths differ in phase, so use onsets.
-    probe = y[: min(len(y), len(x) - 8 * sr, 12 * sr)]
-    score = signal.correlate(x[: len(probe) + 8 * sr], probe, "valid")
-    lag = int(np.argmax(score))
-    near = x[lag : lag + len(probe)]
-    if score[lag] < 0.6 * np.linalg.norm(near) * np.linalg.norm(probe):
+    probe = y[: min(len(y), 12 * sr)]
+    heard = x[: len(probe) + WAIT * sr]
+    # A louder repeat of the same loop must not win over the right one.
+    power = signal.oaconvolve(heard**2, np.ones(len(probe)), "valid")
+    norm = np.sqrt(np.maximum(power, 1e-4 * power.max() + 1e-9))
+    score = signal.correlate(heard, probe, "valid") / norm
+    # Loops match again some bars later. Take the first match.
+    lag = int(np.argmax(score > 0.97 * score.max()))
+    lag += int(np.argmax(score[lag : lag + sr // 100]))
+    if score[lag] < 0.3 * np.linalg.norm(probe):
         a, b = (np.maximum(0, np.diff(envelope(v))) for v in (x, y))
         # Playback starts within a second. Later peaks are other bars of a loop.
         score = signal.correlate(a, b, "full")[len(b) - 1 :][:100]
@@ -145,14 +156,14 @@ def main():
     def job(first):
         target = y[round(first * bar) : round((first + step) * bar)]
         raw, errors = record(
-            f"{code}.early({first})", args.engine, len(target) / sr + 8, args.chrome
+            f"{code}.early({first})", args.engine, len(target) / sr + WAIT, args.chrome
         )
         if errors or not len(raw):
             return np.zeros(1), 0, errors
         x = signal.resample_poly(raw, sr, 48000)
         return (*align(x, target, sr), errors)
 
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(3) as pool:
         parts = list(pool.map(job, bars))
     errors = [e for p in parts for e in p[2]]
     x = np.concatenate([p[0] for p in parts])
