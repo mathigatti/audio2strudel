@@ -1,4 +1,4 @@
-"""Standalone page to edit and play a ready.js made by live.py.
+"""Standalone page to edit and play a ready.js made by riff.py or live.py.
 
 python -m audio2strudel.editor out/ready.js --engine path/to/@strudel/web/dist -o editor.html
 The page embeds Strudel, which is AGPL-3.0. Keep that in mind before publishing it.
@@ -11,6 +11,7 @@ from pathlib import Path
 
 
 def page(code, engine, title):
+    live = "const byEnergy" in code
     start = code.index("await samples(")
     end = code.index("\n", start)
     bank = json.loads(code[start + 14 : end].rstrip(")").replace("'", '"'))
@@ -20,7 +21,11 @@ def page(code, engine, title):
     def data(value):
         return json.dumps(value).replace("</", "<\\/")
 
-    out = Path(__file__).with_name("editor.html").read_text(encoding="utf8")
+    out = (
+        Path(__file__)
+        .with_name("riff.html" if live else "editor.html")
+        .read_text(encoding="utf8")
+    )
     out = out.replace("TITLE", html.escape(title))
     out = out.replace(
         '<script id="source"',

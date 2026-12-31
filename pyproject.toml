@@ -17,4 +17,4 @@ audio2strudel = "audio2strudel:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-audio2strudel = ["editor.html"]
+audio2strudel = ["*.html"]
