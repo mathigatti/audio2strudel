@@ -33,7 +33,17 @@ None of these use audio from the records. The clones are synths only, and the wh
 | Plays the code | Strudel 1.4.0 in Chrome, on a Linux laptop without a GPU |
 | Has the last word | A person |
 
-This is the only setup we have tried. Claude Code cannot hear audio, so Codex does the listening. **We have not tested Claude alone, Codex alone or other models**, so we do not know how much each part matters. If you try another combination, please open an issue with the result.
+Claude Code cannot hear audio, so Codex does the listening.
+
+**Do you need both?** Probably not. We gave each setup 15 minutes and one try on two four-bar passages. Codex then scored the results blind, next to a nearly identical copy of the original (99 or 100 every time):
+
+| Setup | Passage 1 (3 listens) | Passage 2 (6 listens) |
+| --- | ---: | ---: |
+| Codex alone (medium effort) | 74 | 86 |
+| Claude writes, Codex listens | 68 | 74 |
+| Claude alone, only measuring | 64 | 75 |
+
+Take this as a hint, not a ranking: it is two passages, and Codex was both judge and contestant. A person who knew the setups only as A, B and C found all of them quite good. They liked Claude alone least in passage 1, and in passage 2 they noticed that the lead of Claude with Codex sounded an octave too low, which the judge only called "darker". We have not tested other models. If you try another combination, please open an issue with the result.
 
 You need your own access to both tools. Listening sends the audio to OpenAI. The measuring tools below work without any AI.
 

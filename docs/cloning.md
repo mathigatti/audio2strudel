@@ -39,6 +39,8 @@ Early notes from [two whole songs](../examples/songs):
 - **A metric you optimise.** The version with the best number was once the worst by ear.
 - **An AI listener for wrong notes.** It gave the same score to a melody with three wrong notes. Check pitch by measuring.
 - **Small differences.** The same clip can move up to 17 points between orders.
+- **Right notes in the wrong octave.** A lead had the right notes but its octave below was about 18 dB too strong, so it sounded an octave lower. Compare the level at half the note's frequency with the original, on the lead alone.
+- **The offline render as proof.** `.distort('3:.4')` in single quotes rendered fine here and silenced the whole layer in strudel.cc. Use double quotes, play the final code in strudel.cc and read its console.
 - **Scores as facts.** They come from one AI listener, with few repetitions. Use them to compare versions inside the same listening session.
 - **Dry renders.** Strudel builds reverb in the background, so an offline render has to wait for it. `clone render` does.
 
