@@ -24,10 +24,10 @@ const beat1 = stack(
   s("kick*4").gain(.2),
   s("<[snare ~ ~ ~ ~ ~ ~ snare]!3 [snare ~ snare ~]>").gain(.8),
 )
-const synth3 = loop("synth3").gain(.7)
+const synth = (n, beats) => loop('synth' + n, beats).gain(.7)
 
-const D = stack(bass1, synth3.lpf(1000))
-const E = stack(beat1, bass1, synth3)
+const D = stack(bass1, synth(3).lpf(1000))
+const E = stack(beat1, bass1, synth(3))
 
 arrange(
   [8, D], // 0:00

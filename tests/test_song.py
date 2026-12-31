@@ -62,7 +62,7 @@ class Song(unittest.TestCase):
         self.assertEqual(report["parts"], {"beat": 1, "bass": 1, "synth": 2})
         self.assertIn('s("kick*4")', code)
         self.assertRegex(
-            code, r"const D = stack\(bass1, synth\d\.lpf\((450|700|1000)\)"
+            code, r"const D = stack\(bass1, synth\(\d\)\.lpf\((450|700|1000)\)"
         )
         self.assertIn("[4, C], // 0:16", code)
         html = page(ready, "engine()</script>", "A & B")

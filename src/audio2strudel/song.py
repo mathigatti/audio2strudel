@@ -242,7 +242,7 @@ def views(x, starts, hop):
 
 
 def pitches(x, starts):
-    """Error between the notes of every pair of blocks: (block, block, bar)."""
+    """Notes of every block without its loudness: (block, bar, note)."""
     size = 8192
     mono = np.pad(x.mean(1), (0, size))
     power = abs(np.fft.rfft(mono[starts[:, None] + np.arange(size)] * np.hanning(size)))
@@ -254,7 +254,17 @@ def pitches(x, starts):
     # Remove what all notes share, such as noise and the general timbre.
     notes = np.maximum(0, notes - np.median(notes, axis=2, keepdims=True))
     notes /= np.linalg.norm(notes, axis=2, keepdims=True) + 1e-9
-    return 1 - np.einsum("abn,cbn->acb", notes, notes)
+    return notes
+
+
+def off_key(a, b):
+    """Error between the notes of every pair of blocks: (block, block)."""
+    return 1 - np.einsum("abn,cbn->ac", a, b) / BARS
+
+
+def turned(x, shift):
+    """Start every block some bars later and wrap around."""
+    return np.roll(x, -shift, axis=1)
 
 
 def first_downbeat(x, parts, hop, offset):
@@ -279,12 +289,12 @@ def first_downbeat(x, parts, hop, offset):
     return int(np.argmax([peak[p::32].sum() for p in range(32)]))
 
 
-def explain(view):
-    """Error of describing each block as another one, for each filter and bar."""
-    cross = np.einsum("abtf,cbtf->acbf", view, view)
-    own = np.einsum("abtf,abtf->abf", view, view)
+def explain(view, model):
+    """Error of describing each block with each model, for each filter and bar."""
+    cross = np.einsum("abtf,cbtf->acbf", view, model)
+    own, other = (np.einsum("abtf,abtf->abf", v, v) for v in (view, model))
     top = np.einsum("of,acbf->acbo", CURVES, cross)
-    low = np.einsum("of,cbf->cbo", CURVES**2, own)[None]
+    low = np.einsum("of,cbf->cbo", CURVES**2, other)[None]
     gain = np.maximum(top / (low + 1e-9), 0)
     size = own.sum(2)
     # Judge a quiet bar by the level of its block, not by its own.
@@ -295,16 +305,26 @@ def explain(view):
 
 def group(view, tune, silent, limit):
     """Point each block to an example, with the filter and volume of each bar."""
-    error, gain = explain(view)
-    if tune is not None:
-        # Two chords with the same timbre are different material. Repeats of the same
-        # notes stay below 0.27 because of noise and separation errors.
-        error = error + np.maximum(0, tune.mean(2) - 0.27)[..., None, None]
+    errors, gains = [], []
+    for shift in range(BARS):
+        error, gain = explain(view, turned(view, shift))
+        if tune is not None:
+            # Two chords with the same timbre are different material. Repeats of the
+            # same notes stay below 0.27 because of noise and separation errors.
+            extra = np.maximum(0, off_key(tune, turned(tune, shift)) - 0.27)
+            error = error + extra[..., None, None]
+        errors.append(error + 0.04 * (shift > 0))
+        gains.append(gain)
     order = np.argsort(-(view**2).sum((1, 2, 3)), kind="stable")
     kept, out = [], [None] * len(view)
 
     def best(i, k):
+        shift = min(range(BARS), key=lambda r: bare(i, k, r)[0])
+        return (*bare(i, k, shift), shift)
+
+    def bare(i, k, shift):
         """Prefer no filter, then one filter, then one filter for each bar."""
+        error, gain = errors[shift], gains[shift]
         steady = error[i, k].mean(0)
         bars = np.arange(BARS)
         one = int(steady.argmin())
@@ -331,10 +351,10 @@ def group(view, tune, silent, limit):
 def unify(table, seen, limits):
     """Reuse an earlier section when its effects also fit a later block."""
 
-    def miss(part, block, example, curves, gains):
+    def miss(part, block, example, curves, gains, shift):
         a = seen[part][block]
         b = (
-            seen[part][example]
+            turned(seen[part], shift)[example]
             * CURVES[curves][:, None]
             * rounded(gains)[:, None, None]
         )
@@ -357,6 +377,42 @@ def unify(table, seen, limits):
             earlier[key].append(now)
 
 
+def twins(table, seen, tunes, mix, tune, levels):
+    """Blocks that sound the same as a whole share every part.
+
+    A separator may split one synth between two parts differently in each repeat.
+    """
+
+    def gap(view, a, b):
+        x, y = view[a], view[b]
+        gain = (x * y).sum() / ((y**2).sum() + 1e-9)
+        return ((x - gain * y) ** 2).sum() / ((x**2).sum() + 1e-9)
+
+    def filtered(found):
+        return sum(c > 0 for c in found[1]) >= 3
+
+    root = {}
+    for b in range(len(mix)):
+        alike = [
+            (gap(mix, b, a) + max(0, tune[b, a] - 0.27), a)
+            for a in range(b)
+            if root[a] == a
+        ]
+        cost, a = min(alike, default=(1, b))
+        root[b] = a if cost < 0.1 else b
+        if root[b] == b:
+            continue
+        for part, found in table.items():
+            quiet = max(levels[part][a], levels[part][b]) < 0.08
+            notes = 0 if tunes[part] is None else tunes[part][b, a]
+            same = notes < 0.4 and gap(seen[part], b, a) < 0.35
+            if found[a] and found[b]:
+                # Keep a filter that lasts the whole block. It is part of the song.
+                same = same and filtered(found[a]) == filtered(found[b])
+            if quiet or (found[a] and found[b] and same):
+                found[b] = found[a]
+
+
 def rounded(gains):
     """Square root of the volumes that the code will use, to match the spectrogram."""
     return np.sqrt(steps(gains))
@@ -376,7 +432,7 @@ def number(value):
     return f"{value:g}".removeprefix("0") if value < 1 else f"{value:g}"
 
 
-def effects(curves, gains):
+def effects(curves, gains, shift):
     """Filter and volume as Strudel code, one value for each bar if they change."""
 
     def text(values):
@@ -387,7 +443,7 @@ def effects(curves, gains):
             values = values[:half]
         return '"<' + " ".join(map(number, values)) + '>"'
 
-    out = ""
+    out = f".early({shift})" if shift else ""
     for kind, off in (("lpf", 12000), ("hpf", 20)):
         cuts = [FILTERS[c][1] if FILTERS[c][0] == kind else off for c in curves]
         if sum(c != off for c in cuts) >= 2:
@@ -402,7 +458,10 @@ def effects(curves, gains):
 def process(x, effect, bar):
     """Approximate the generated effects for the offline preview."""
     x = x.copy()
-    for kind, value in re.findall(r"\.(\w+)\(([^)]*)\)", effect):
+    shift = re.search(r"\.early\((\d)\)", effect)
+    if shift:
+        x = np.roll(x, -round(int(shift[1]) * bar), axis=0)
+    for kind, value in re.findall(r"\.(lpf|hpf|postgain)\(([^)]*)\)", effect):
         values = [float(v) for v in value.strip('"<>').split()]
         parts = np.zeros_like(x)
         for v in set(values):
@@ -483,7 +542,7 @@ class Kit:
 
 
 def build(audio, output, stems, title="Song", bpm=None, limits=None):
-    limits = {"beat": 0.2, "bass": 0.2, "synth": 0.2, "voice": 0.12, **(limits or {})}
+    limits = {"beat": 0.2, "bass": 0.22, "synth": 0.22, "voice": 0.15, **(limits or {})}
 
     def load(stem):
         x = read(stems / f"{stem}.wav")[: len(audio)]
@@ -515,8 +574,8 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
 
     audio = place(audio)
     sources = {k: place(x) for k, x in sources.items()}
-    # A separator always leaves some bleed. Fold a nearly silent voice into the synth.
-    if sources["voice"].std() < 0.2 * sources["synth"].std():
+    # A separator always leaves some bleed. Fold a faint voice into the synth.
+    if sources["voice"].std() < 0.5 * sources["synth"].std():
         sources["synth"] = sources["synth"] + sources.pop("voice")
     size = round(BARS * bar)
     spans = [
@@ -530,17 +589,35 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
     kit = Kit(sources["beat"], sources["bass"], bpm, steps16)
 
     loud = np.array([level(audio[s]) for s in spans])
+    levels, tunes, whole = {}, {}, views(audio, starts, eighth)
     table, seen, code, dry, bank, scores = {}, {}, {}, {}, {}, {}
     for part, x in sources.items():
         # Ignore the attack of the next block, which starts slightly early.
         own = np.array([level(x[s][: -round(0.04 * SR)]) for s in spans])
+        levels[part] = own / (loud + 1e-9)
         silent = own < np.maximum(0.05 * own.max(), 0.02 * loud)
         seen[part] = views(x, starts, eighth)
-        tune = None if part == "beat" else pitches(x, starts)
-        table[part] = group(seen[part], tune, silent, limits[part])
+        tunes[part] = None if part == "beat" else pitches(x, starts)
+        table[part] = group(seen[part], tunes[part], silent, limits[part])
+    keys = {p: t if t is None else off_key(t, t) for p, t in tunes.items()}
+    everything = pitches(audio, starts)
+    twins(table, seen, keys, whole, off_key(everything, everything), levels)
+    unify(table, seen, limits)
+    for part, x in sources.items():
         examples = [found[0] for found in table[part] if found]
+        if part in ("synth", "voice") and examples:
+            # These are always loops, so one function plays any of them by number.
+            peak = max(float(abs(x[spans[b]]).max()) for b in examples)
+            gain = number(round(peak / 0.9, 2))
+            code[part] = [f"(n, beats) => loop('{part}' + n, beats).gain({gain})"]
         for k, block in enumerate(dict.fromkeys(examples), 1):
             label, real = f"{part}{k}", x[spans[block]]
+            # A little of what follows lets the last slice fade out naturally.
+            piece = x[spans[block].start :][: size + round(0.05 * SR)]
+            if part in ("synth", "voice"):
+                bank[label] = fade(piece / peak * 0.9, 0.001)
+                dry[part, block] = (f"{part}({k})", real)
+                continue
             lines, made = [], None
             if part in ("beat", "bass"):
                 lines, made = getattr(kit, "drums" if part == "beat" else "bass")(
@@ -548,8 +625,6 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
                 )
                 scores[label] = round(likeness(real, made), 2) if lines else 0
             if not lines or scores[label] < LIKE:
-                # A little of what follows lets the last slice fade out naturally.
-                piece = x[spans[block].start :][: size + round(0.05 * SR)]
                 peak = float(abs(piece).max())
                 bank[label] = fade(piece / peak * 0.9, 0.001)
                 lines, made = (
@@ -558,7 +633,6 @@ def build(audio, output, stems, title="Song", bpm=None, limits=None):
                 )
             code[label], dry[part, block] = lines, (label, made)
 
-    unify(table, seen, limits)
     sections, order, preview = {}, [], np.zeros_like(audio)
     for b, span in enumerate(spans):
         items = []
@@ -670,14 +744,14 @@ def program(code, sections, order, skip, bpm, title, lead):
     for label, run in groupby(order):
         bars = len(list(run)) * BARS
         entry = label or "silence"
-        seconds = max(0, at * 240 / bpm - lead)
+        seconds = round(max(0, at * 240 / bpm - lead))
         if at == 0 and skip:
             bars -= skip
-            entry += f".early({skip})"
+            entry += f".early({skip})" if label else ""
             at = skip
         at += bars
         if bars:
-            stamp = f"{int(seconds // 60)}:{int(seconds % 60):02}"
+            stamp = f"{seconds // 60}:{seconds % 60:02}"
             out.append(f"  [{bars}, {entry}], // {stamp}")
     return "\n".join([*out, ")"]) + "\n"
 
