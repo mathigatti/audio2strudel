@@ -2,6 +2,7 @@
 
 python -m audio2strudel.clone render clone.strudel clone.wav --engine DIST --bars 4
 python -m audio2strudel.clone compare original.wav clone.wav other.wav
+python -m audio2strudel.clone check original.wav clone.wav --bpm 100
 python -m audio2strudel.clone link clone.strudel
 
 Render needs Chrome and `pip install websocket-client`. DIST is the dist folder of
@@ -225,6 +226,51 @@ def report(original, clones):
     return "\n".join(lines)
 
 
+def onsets(x):
+    """How strongly the sound rises, 100 times a second."""
+    hop = SR // 100
+    env = np.sqrt(np.convolve(x**2, np.ones(hop) / hop, "same")[::hop])
+    env = np.log(env + env.max() * 0.003 + 1e-12)
+    rise = np.maximum(0, env - np.concatenate([env[:2], env[:-2]]))
+    return np.convolve(rise, [0.25, 0.5, 1, 0.5, 0.25], "same")
+
+
+def check(original, clone, bpm):
+    """Bars, counted from 0, whose level or rhythm is off. Both start on the same downbeat.
+
+    Average levels do not reveal a pattern that plays out of time, so rhythm goes apart.
+    """
+    bar = 240 / bpm
+    bars = int(min(len(original), len(clone)) / SR / bar)
+    found = {}
+    db = lambda x: 20 * np.log10(np.sqrt(np.mean(x**2)) + 1e-6)
+    cut = lambda x, i, rate: x[int(i * bar * rate) : int((i + 1) * bar * rate)]
+    bands = {"low": (35, 250), "mid": (400, 1500), "hats": (6000, 14000)}
+    diffs = {}
+    for name, edges in bands.items():
+        sos = signal.butter(3, edges, "band", fs=SR, output="sos")
+        a, b = (signal.sosfiltfilt(sos, x) for x in (original, clone))
+        la, lb = (np.array([db(cut(x, i, SR)) for i in range(bars)]) for x in (a, b))
+        audible = np.maximum(la, lb) > np.percentile(la, 90) - 20
+        diffs[name] = lb - la, audible
+        if name == "low":  # a ringing bass hides its own attacks
+            continue
+        oa, ob = onsets(a), onsets(b)
+        match = [
+            np.nan_to_num(np.corrcoef(cut(oa, i, 100), cut(ob, i, 100))[0, 1])
+            for i in range(bars)
+        ]
+        found[f"rhythm {name}"] = [
+            i for i in range(bars) if audible[i] and match[i] < 0.5
+        ]
+    offset = np.median(np.concatenate([d[ok] for d, ok in diffs.values()]))
+    for name, (d, ok) in diffs.items():
+        found[f"level {name}"] = [
+            i for i in range(bars) if ok[i] and abs(d[i] - offset) > 6
+        ]
+    return found
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -237,6 +283,10 @@ def main():
     c = commands.add_parser("compare", help="Measure clones against the original")
     c.add_argument("original")
     c.add_argument("clones", nargs="+")
+    h = commands.add_parser("check", help="List the bars whose level or rhythm is off")
+    h.add_argument("original")
+    h.add_argument("clone")
+    h.add_argument("--bpm", type=float, required=True)
     k = commands.add_parser("link", help="Address that opens the code in strudel.cc")
     k.add_argument("code", type=Path)
     args = parser.parse_args()
@@ -245,6 +295,12 @@ def main():
         return
     if args.command == "compare":
         print(report(args.original, args.clones))
+        return
+    if args.command == "check":
+        for name, bars in check(
+            load(args.original), load(args.clone), args.bpm
+        ).items():
+            print(f"{name:12} {', '.join(map(str, bars)) or 'ok'}")
         return
     code = args.code.read_text(encoding="utf8")
     audio, cost = render(code, args.engine, args.bars, args.chrome)

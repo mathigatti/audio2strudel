@@ -7,7 +7,7 @@ import zlib
 import numpy as np
 from scipy import signal
 
-from audio2strudel.clone import BANDS, SR, distance, levels, link
+from audio2strudel.clone import BANDS, SR, check, distance, levels, link
 
 
 class Clone(unittest.TestCase):
@@ -25,6 +25,21 @@ class Clone(unittest.TestCase):
         t = np.arange(SR * 2) / SR
         louder = levels(np.sin(2 * np.pi * 75 * t)) - levels(self.noise)
         self.assertEqual(np.argmax(louder), band)
+
+    def test_check(self):
+        def hats(steps):
+            x = np.random.default_rng(2).normal(size=SR * 8) * 1e-4
+            for bar in range(4):
+                for i in range(steps):
+                    at = int((bar + i / steps) * 2 * SR)
+                    x[at : at + 2400] += self.noise[:2400] * np.exp(
+                        -np.arange(2400) / 500
+                    )
+            return x
+
+        good = hats(16)
+        self.assertEqual(check(good, good * 0.5, 120)["rhythm hats"], [])
+        self.assertEqual(check(good, hats(12), 120)["rhythm hats"], [0, 1, 2, 3])
 
     def test_link(self):
         code = 's("bd*4") // canopée'
