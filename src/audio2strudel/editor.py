@@ -10,8 +10,7 @@ import json
 from pathlib import Path
 
 
-def page(code, engine, title):
-    live = "const byEnergy" in code
+def page(code, engine, title, template=None):
     start = code.index("await samples(")
     end = code.index("\n", start)
     bank = json.loads(code[start + 14 : end].rstrip(")").replace("'", '"'))
@@ -21,11 +20,8 @@ def page(code, engine, title):
     def data(value):
         return json.dumps(value).replace("</", "<\\/")
 
-    out = (
-        Path(__file__)
-        .with_name("riff.html" if live else "editor.html")
-        .read_text(encoding="utf8")
-    )
+    template = template or Path(__file__).with_name("editor.html")
+    out = template.read_text(encoding="utf8")
     out = out.replace("TITLE", html.escape(title))
     out = out.replace(
         '<script id="source"',

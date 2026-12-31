@@ -3,7 +3,7 @@
 python -m audio2strudel.riff song.mp3 -o out --engine path/to/@strudel/web/dist
 Needs Demucs (pip install demucs) unless --stems points to a folder with
 drums.wav, bass.wav, other.wav and vocals.wav. With --engine it also writes
-live.html, a page to play and edit the result with a slider or a camera.
+editor.html, a page to play and edit the result.
 """
 
 import argparse
@@ -374,11 +374,6 @@ def program(scenes, bpm, title):
     out = [
         f"// {title} · {bpm:g} BPM",
         f"setcpm({bpm:g} / 4)",
-        f"const tempo = [{round(bpm * 0.75)}, {round(bpm * 1.15)}] // BPM at energy 0 and 1",
-        "",
-        "// Energy goes from 0 to 1. The slider or the camera moves it while you play.",
-        "const energy = signal(() => globalThis.energy ?? .5)",
-        "",
         "// SAMPLES",
         "",
         "// Real loops cut into 16 slices, one per beat. Reorder the numbers to change them.",
@@ -395,24 +390,9 @@ def program(scenes, bpm, title):
                 line = f's("{text}")'
             out.append(f"  {line}.gain({gain:g}),")
         out.append(")")
-    return "\n".join(out) + PLAYER.replace("SCENES", ", ".join(names))
-
-
-PLAYER = """
-
-// Each bar plays the scene for the current energy.
-const byEnergy = (...scenes) => {
-  const bars = {}
-  return new Pattern(state => {
-    const bar = state.span.begin.floor().valueOf()
-    bars[bar] ??= Math.min(scenes.length - 1, Math.floor((globalThis.energy ?? .5) * scenes.length))
-    return scenes[bars[bar]].query(state)
-  }).splitQueries()
-}
-
-byEnergy(SCENES)
-  .lpf(energy.rangex(900, 12000))
-"""
+    order = ", ".join(f"[{BARS}, {label}]" for label in names)
+    out += ["", "// Reorder the scenes, or leave a single name to loop it."]
+    return "\n".join(out) + f"\narrange({order})\n"
 
 
 def separate(source, folder):
@@ -431,7 +411,7 @@ def main():
     parser.add_argument("--stems", type=Path, help="Folder with the separated parts")
     parser.add_argument("--bpm", type=float)
     parser.add_argument(
-        "--engine", type=Path, help="Strudel folder, to write live.html"
+        "--engine", type=Path, help="Strudel folder, to write editor.html"
     )
     args = parser.parse_args()
     if args.output.exists():
@@ -445,7 +425,7 @@ def main():
         code = (args.output / "ready.js").read_text(encoding="utf8")
         engine = (args.engine / "index.js").read_text(encoding="utf8")
         html = page(code, engine, title)
-        (args.output / "live.html").write_text(html, encoding="utf8")
+        (args.output / "editor.html").write_text(html, encoding="utf8")
     print(f"{bpm:g} BPM", report["scores"], args.output)
 
 

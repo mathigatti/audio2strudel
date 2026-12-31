@@ -44,7 +44,7 @@ class Riff(unittest.TestCase):
             ready = (folder / "out/ready.js").read_text()
         self.assertIn('s("kick*4")', code)
         self.assertIn("a1", code)
-        self.assertIn("byEnergy(calm, middle, strong)", code)
+        self.assertIn("arrange([4, calm], [4, middle], [4, strong])", code)
         self.assertLess(len(code.splitlines()), 60)
         html = page(ready, "engine()</script>", "A & B")
         self.assertIn("A &amp; B", html)

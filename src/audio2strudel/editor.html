@@ -5,7 +5,7 @@
 :root{color-scheme:dark;--b:#101519;--p:#1b2329;--t:#eef4f5;--s:#a7babc;--l:#41545a;--a:#9bffcb}
 *{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--t);font:16px/1.45 system-ui}
 main{max-width:1100px;margin:auto;padding:20px}h1{font-size:24px;margin:0 0 12px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.row>b{width:5.5em;font-weight:500;color:var(--s)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.row[hidden]{display:none}.row>b{width:5.5em;font-weight:500;color:var(--s)}
 button{font:inherit;color:inherit;background:var(--p);border:1px solid var(--l);border-radius:8px;padding:8px 13px;min-height:42px;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}button:hover:enabled,:focus-visible{border-color:var(--a);outline:none}
 #play,[aria-pressed=true]{background:var(--a);color:#0b1a11;border-color:var(--a)}
@@ -17,10 +17,10 @@ textarea{display:block;width:100%;height:62vh;background:#0b0f12;color:var(--t);
 <div class="row"><button id="play" disabled>▶ Tocar</button><button id="apply" disabled>Aplicar cambios</button><button id="stop" disabled>■ Parar</button>
 <label>Volumen <input id="vol" type="range" min="0" max="1" step=".01" value=".8"></label></div>
 <div id="msg" role="status">Cargando sonidos…</div>
-<div class="row"><b>Partes</b><span id="mix" class="row" style="margin:0"></span></div>
-<div class="row"><b>Bloques</b><span id="song" class="row" style="margin:0;flex:1"></span></div>
-<div class="row"><b></b><button id="loop" aria-pressed="false">🔁 Repetir este bloque</button></div>
-<div class="row"><b>Probá</b><span id="tries" class="row" style="margin:0"></span></div>
+<div class="row blocks"><b>Partes</b><span id="mix" class="row" style="margin:0"></span></div>
+<div class="row blocks"><b>Bloques</b><span id="song" class="row" style="margin:0;flex:1"></span></div>
+<div class="row blocks"><b></b><button id="loop" aria-pressed="false">🔁 Repetir este bloque</button></div>
+<div class="row blocks"><b>Probá</b><span id="tries" class="row" style="margin:0"></span></div>
 <textarea id="code" spellcheck="false" aria-label="Código de Strudel"></textarea>
 <p>Ctrl+Enter aplica los cambios sin cortar la música. Ctrl+. para. Los cambios quedan guardados en este navegador.</p>
 <div class="row"><button id="save">Descargar para Strudel</button><button id="reset">Volver al original</button></div>
@@ -42,6 +42,7 @@ code.value=store()||source;
 // Read mix, song and sections from the code so the buttons always match the text.
 function parse(){
   const head=code.value.split('// SAMPLES')[0];
+  if(!/const song = /.test(head)){plan=null;return true}
   try{
     const p=Function('setcpm','setcps',head+'\n;return {mix,song,sections}')(()=>{},()=>{});
     let at=0;
@@ -50,6 +51,7 @@ function parse(){
   }catch{return false}
 }
 function draw(){
+  document.querySelectorAll('.blocks').forEach(row=>row.hidden=!plan);if(!plan)return;
   $('mix').replaceChildren(...Object.entries(plan.mix).map(([part,level])=>{
     const b=document.createElement('button');b.textContent=part;b.setAttribute('aria-pressed',level>0);
     b.title=level>0?'Silenciar':'Activar';b.onclick=()=>edit(mute(part,level>0?0:1));return b}));
@@ -65,8 +67,8 @@ function changed(){store(code.value===source?null:code.value);if(parse())draw();
 
 async function run(){
   failed=false;
-  const block=loop!==null&&plan.blocks[loop];
-  const tail=block?`.ribbon(${block.at}, ${block.size})`:`.early(${first})`;
+  const block=plan&&loop!==null&&plan.blocks[loop];
+  const tail=!plan?'':block?`.ribbon(${block.at}, ${block.size})`:`.early(${first})`;
   const text=code.value;
   try{await strudel.evaluate(text.trimEnd().replace(/;$/,'')+'\n'+tail)}catch(e){fail(e)}
   if(failed)return false;
@@ -75,7 +77,7 @@ async function run(){
 const fail=e=>{failed=true;say('Error en el código: '+e.message+(playing?' (sigue sonando la versión anterior)':''),true)};
 async function start(){
   if(!parse())return say('Error en el código: no pude leer mix, song o sections',true);
-  if(loop!==null&&!plan.blocks[loop])loop=null;
+  if(loop!==null&&!plan?.blocks[loop])loop=null;
   draw();await ctx.resume();await strudel.initAudio();
   strudel.hush();playing=false;
   if(await run()){playing=true;$('stop').disabled=false}else stop(true);
@@ -88,10 +90,10 @@ function bar(){
 }
 const current=()=>{const t=bar();return Math.max(0,plan.blocks.findIndex(b=>t<b.at+b.size))};
 setInterval(()=>{
-  const now=playing?current():-1;[...$('song').children].forEach((b,i)=>b.classList.toggle('now',i===now));
+  if(!plan)return;const now=playing?current():-1;[...$('song').children].forEach((b,i)=>b.classList.toggle('now',i===now));
 },80);
 
-$('play').onclick=()=>{first=loop!==null?plan.blocks[loop].at:0;start()};
+$('play').onclick=()=>{first=plan&&loop!==null?plan.blocks[loop].at:0;start()};
 $('apply').onclick=apply;$('stop').onclick=stop;
 $('loop').onclick=()=>{
   if(loop===null)loop=playing?current():0;else{first=plan.blocks[loop].at;loop=null}
@@ -134,7 +136,7 @@ $('save').onclick=()=>{
   Object.defineProperty(master,'maxChannelCount',{value:2});Object.defineProperty(ctx,'destination',{get:()=>master});
   await strudel.samples(bank);
   // Decode everything first. Strudel would skip the first hit of each sound.
-  const urls=Object.values(bank).flat();let done=0;
+  const urls=Object.values(bank).flatMap(v=>Object.values(v));let done=0;
   await Promise.all(urls.map(async u=>{await strudel.loadBuffer(u,ctx);say(`Cargando sonidos… ${++done} de ${urls.length}`)}));
   $('play').disabled=false;say(code.value===source?'Listo':'Listo. Recuperé tus cambios de la última vez.');
   window.editor={ctx,master,bar};
