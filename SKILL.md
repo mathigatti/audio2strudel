@@ -17,6 +17,10 @@ Install with `python -m pip install .` from this skill's repository in a virtual
 
 Use a new directory for every pass. Supply `--bpm` for a known steady tempo. In multi-mode runs, look inside samples/, synth/ for ready.js and preview.wav. Each ready.js is standalone. Preview audio is an offline approximation.
 
+## Look it up first
+
+If the song or the artist is well known, search the web before designing the sounds. Interviews with the people who recorded it, magazine articles and synth recipes often name the instruments, waveforms, layers and panning. Use them for the structure and measure the recording for the values. If sources disagree, trust the interviews first.
+
 ## Improve a match
 
 1. If audio perception is available, listen to the same short interval of the source and both previews at matched loudness. Pick a sustained note, a transient and a transition. Record timestamps and a specific difference before adjusting the sound. If only signal analysis is available, report measurements and avoid claims about listening.

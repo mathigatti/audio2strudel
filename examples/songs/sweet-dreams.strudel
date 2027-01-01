@@ -1,16 +1,23 @@
 // @title Sweet Dreams (Eurythmics): instrumental rebuilt as code, no samples
 setcpm(125.24 / 4)
 
-// ---- riff: two synths, one per side. The right one answers a bit late ----
-const left = note("<[c3 c3 c3 c4 eb3 c4 c3 c4] [ab3 ab3 ab3 c4 g3 g3 g3 c4]>").s("sawtooth")
-  .gain("<[.76 .29 1.3 .87 .44 1.09 1.02 1.23] [.51 .25 .75 .56 .70 1.29 .88 1.14]>")
-  .lpf(1333).lpenv(2.00).lpd(0.173).lps(0).ftype("24db").decay(0.307).sustain(0.07).release(.1).room(.25).roomsize(1.5).pan(.2).postgain(0.2611)
-const right = note("<[c4 c4 c3 c4 eb3 eb4 c3 c4] [ab3 ab3 ab3 c4 g3 g3 g3 c4]>").s("sawtooth")
-  .gain("<[.54 .42 1.3 1.3 .76 1.13 .87 1.13] [.30 .50 1.08 1.3 .44 .81 1.06 1.25]>")
-  .lpf(604).lpenv(3.16).lpd(0.216).lps(0).ftype("24db").attack(0.029).decay(0.272).sustain(0.33).release(.1).room(.25).roomsize(1.5).pan(.8).late(0.011).postgain(0.2537)
-const bass = note("<[~ c2 ~ ~ ~ ~ ~ ~] [ab2 ab2 ~ ab2 g2 g2 bb2 ~]>").s("sawtooth")
-  .gain("<[~ .49 ~ ~ ~ ~ ~ ~] [.80 .60 ~ 1.16 1.3 1.24 .52 ~]>").lpf(272).lpenv(1).lpd(.1).decay(.28).sustain(.35).release(.02).room(.3).roomsize(1).orbit(4).postgain(0.4577)
-const riff = stack(left, right, bass)
+// ---- riff: two synths answering each other, one per side. Pulse waves that keep moving (PWM) over a saw,
+// with notes that ring under the next ones. Left: the sequence. Right: a clipped string sound ----
+const left = note("<[c3 c3 c3 c4 eb3 c4 c3 c4] [ab2 ab2 ab3 ab2 g2 g3 bb2 bb3]>").layer(
+  x => x.s("pulse").pw(0.36).pwrate(0.20).pwsweep(0.10).postgain(0.413),
+  x => x.s("sawtooth").postgain(0.191),
+  x => x.s("sine").postgain(0.134)
+).gain("<[0.35 0.21 0.64 0.31 0.22 0.73 0.54 0.48] [0.57 0.23 0.33 1.00 0.85 0.60 0.49 0.45]>")
+  .lpf(329).lpenv(3.49).lpd(0.76).lps(0.00)
+  .attack(0.049).decay(0.21).sustain(0.12).clip(1.16).release(0.45).pan(0)
+const right = note("<[c3 c3 c3 c4 eb3 eb4 c3 c4] [ab2 ab2 ab3 c4 g2 g3 g3 c4]>").layer(
+  x => x.s("pulse").pw(0.39).pwrate(2.09).pwsweep(0.06).postgain(0.511),
+  x => x.s("sawtooth").postgain(0.304),
+  x => x.s("sine").postgain(0.176)
+).gain("<[0.04 0.17 0.50 0.74 0.68 0.32 0.31 0.44] [0.35 0.38 0.37 0.39 0.49 0.24 0.31 1.00]>")
+  .lpf(1864).lpenv(1.91).lpd(0.90).lps(0.16)
+  .attack(0.077).decay(0.15).sustain(0.11).clip(1.21).release(0.50).pan(1).late(0.008)
+const riff = stack(left, right)
 
 // ---- drums: a sine that falls for the kick, filtered noise for the rest ----
 const kick = stack(
