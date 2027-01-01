@@ -17,7 +17,8 @@ const right = note("<[c3 c3 c3 c4 eb3 eb4 c3 c4] [ab2 ab2 ab3 c4 g2 g3 g3 c4]>")
 ).gain("<[0.04 0.17 0.50 0.74 0.68 0.32 0.31 0.44] [0.35 0.38 0.37 0.39 0.49 0.24 0.31 1.00]>")
   .lpf(1864).lpenv(1.91).lpd(0.90).lps(0.16)
   .attack(0.077).decay(0.15).sustain(0.11).clip(1.21).release(0.50).pan(1).late(0.008)
-const riff = stack(left, right)
+// on the record the two synths push further ahead of the drums as the song goes on (milliseconds)
+const riffAt = (l, r) => stack(left.early(l / 1916), right.early(r / 1916))
 
 // ---- drums: a sine that falls for the kick, filtered noise for the rest ----
 const kick = stack(
@@ -77,16 +78,19 @@ const solo = strings(`<
   [c4,c5] [[c4,c5]@9 [gb4,gb5] [f4,f5]@2 [eb4,eb5]@2 [c4,c5]@2] [c4,c5] [c4,c5]>`, .46, 2500).release(.3)
 const drone = strings("<[c4,c5] [c4,c5,eb4]>", .22, 2200)
 
-const verse = stack(riff, beat)
-const chorus = stack(riff, beat, snare)
+const verse = stack(riffAt(0, 10), beat)
+const verseB = stack(riffAt(4, 26), beat)
+const verse2 = stack(riffAt(36, 52), beat)
+const chorus = stack(riffAt(52, 72), beat, snare)
 const alone = beat
 const final = stack(chorus, drone)
 const fade = final.mul(postgain("<[.6 .5] [.45 .42] [.36 .32] [.27 .2] [.13 .09] [.06 .03] [.015 .01] .004>"))
 
 arrange(
-  [20, verse],
+  [10, verse],
+  [10, verseB],
   [6, bridge],
-  [8, verse],
+  [8, verse2],
   [6, bridge],
   [7, hold],
   [1, stop],
