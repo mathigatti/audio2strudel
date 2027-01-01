@@ -1,6 +1,6 @@
 # Cloning a sound with synths
 
-What worked on five electronic songs: Da Funk (Daft Punk), Edge (REZZ), Canopée (Polo & Pan), Anvil (Lorn) and Hidden (Alex-Productions), plus one hip hop song with an orchestra, Diamonds From Sierra Leone (Kanye West). These are few, so treat numbers as hints.
+What worked on six electronic songs: Da Funk (Daft Punk), Edge (REZZ), Canopée (Polo & Pan), Anvil (Lorn), Hidden (Alex-Productions) and Sweet Dreams (Eurythmics), plus one hip hop song with an orchestra, Diamonds From Sierra Leone (Kanye West). These are few, so treat numbers as hints.
 
 ## The loop
 
@@ -23,6 +23,16 @@ Stop when two rounds improve less than five points out of 100, or when a person 
 - **Pitch slides, chop rhythm and the tail of each hit.**
 - **The quiet things.** A constant hiss at -50 dB between hits made Edge feel right.
 - **Weight.** Check 40 to 250 Hz at equal loudness. Phones and AI listeners miss it.
+
+## When a loop repeats many times
+
+Seen in one song, Sweet Dreams, where the riff repeats about 25 times.
+
+- **Fit the steps to the median of the repeats.** Render two bars, compare eight bands per 32nd note and correct the gain of each step. The mean error went from 7.7 to 2.8 dB.
+- **If it sounds buzzy, compare harmonics note by note.** Section levels matched, yet everything above the sixth harmonic was about 10 dB too loud. `.ftype("24db")` fixed most of it.
+- **Compare each drum hit alone,** in bands and 20 ms steps. The first kick had the right level at the wrong pitch: 49 Hz instead of about 70.
+- **Two low sounds that start together can cancel.** Give a slow attack to the one that only adds the tail.
+- **Then listen for what is missing.** Levels matched in one section that had lost its chimes.
 
 ## Intense bass
 
