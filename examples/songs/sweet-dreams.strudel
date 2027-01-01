@@ -4,29 +4,29 @@ setcpm(125.24 / 4)
 // ---- riff: two synths, one per side. The right one answers a bit late ----
 const left = note("<[c3 c3 c3 c4 eb3 c4 c3 c4] [ab3 ab3 ab3 c4 g3 g3 g3 c4]>").s("sawtooth")
   .gain("<[.76 .29 1.3 .87 .44 1.09 1.02 1.23] [.51 .25 .75 .56 .70 1.29 .88 1.14]>")
-  .lpf(1333).lpenv(2.00).lpd(0.173).lps(0).ftype("24db").decay(0.307).sustain(0.07).release(.1).room(.25).roomsize(1.5).pan(.2).postgain(0.2331)
+  .lpf(1333).lpenv(2.00).lpd(0.173).lps(0).ftype("24db").decay(0.307).sustain(0.07).release(.1).room(.25).roomsize(1.5).pan(.2).postgain(0.2611)
 const right = note("<[c4 c4 c3 c4 eb3 eb4 c3 c4] [ab3 ab3 ab3 c4 g3 g3 g3 c4]>").s("sawtooth")
   .gain("<[.54 .42 1.3 1.3 .76 1.13 .87 1.13] [.30 .50 1.08 1.3 .44 .81 1.06 1.25]>")
-  .lpf(604).lpenv(3.16).lpd(0.216).lps(0).ftype("24db").attack(0.029).decay(0.272).sustain(0.33).release(.1).room(.25).roomsize(1.5).pan(.8).late(0.011445836413920517).postgain(0.2265)
+  .lpf(604).lpenv(3.16).lpd(0.216).lps(0).ftype("24db").attack(0.029).decay(0.272).sustain(0.33).release(.1).room(.25).roomsize(1.5).pan(.8).late(0.011).postgain(0.2537)
 const bass = note("<[~ c2 ~ ~ ~ ~ ~ ~] [ab2 ab2 ~ ab2 g2 g2 bb2 ~]>").s("sawtooth")
-  .gain("<[~ .49 ~ ~ ~ ~ ~ ~] [1.26 .60 ~ 1.16 1.3 1.24 .52 ~]>").lpf(272).lpenv(1).lpd(.1).decay(.3).sustain(.4).release(.05).postgain(0.4577)
+  .gain("<[~ .49 ~ ~ ~ ~ ~ ~] [.80 .60 ~ 1.16 1.3 1.24 .52 ~]>").lpf(272).lpenv(1).lpd(.1).decay(.28).sustain(.35).release(.05).room(1).roomsize(2).orbit(2).postgain(0.4577)
 const riff = stack(left, right, bass)
 
 // ---- drums: a sine that falls for the kick, filtered noise for the rest ----
 const kick = stack(
-  s("sine*4").note(36).penv(12).pdecay(.035).decay(.1).sustain(0).clip(2).postgain(1.2),
+  s("sine*4").note(35).penv(11).pdecay(.045).decay(.1).sustain(0).clip(2).postgain(1.3),
   s("sine*4").note(56).decay(.03).sustain(0).postgain(.3),
-  s("white*4").hpf(700).lpf(2800).decay(.018).sustain(0).postgain(.85)
-).late(.011)
-// the deep hit that opens every second bar
+  s("white*4").hpf(700).lpf(3200).decay(.018).sustain(0).postgain(1)
+).late(.011).room(.22).roomsize(2).orbit(2)
+// the deep hit that opens every second bar: falls to a low c and leaves a wide room behind it
 const boom = stack(
-  s("<sine ~>").note(38.5).attack(.05).decay(.4).sustain(.12).clip(.2).release(.05).postgain(.95),
-  s("<sine ~>").note(51).attack(.02).decay(.25).sustain(0).postgain(.45)
-)
+  s("<sine ~>").note(36).penv(3).pdecay(.12).attack(.05).decay(.4).sustain(.12).clip(.2).release(.05).postgain(.95),
+  s("<sine ~>").note(51).attack(.02).decay(.25).sustain(0).postgain(.4)
+).room(.4).roomsize(2).orbit(2)
 const snare = stack(
-  s("[~ sine]*2").note(54).penv(8).pdecay(.02).decay(.05).sustain(0).postgain(.2),
-  s("[~ white]*2").hpf(700).lpf(4200).decay(.07).sustain(0).postgain(.4).room(.3).roomsize(1.5),
-  s("[~ white]*2").hpf(1000).lpf(7500).decay(.33).sustain(0).postgain(.37).pan("<.35 .65>*4").room(.3).roomsize(1.5)
+  s("[~ sine]*2").note(54).penv(8).pdecay(.02).decay(.06).sustain(0).postgain(.28),
+  s("[~ white]*2").hpf(700).lpf(4200).decay(.07).sustain(0).postgain(.5).room(.3).roomsize(1.5),
+  s("[~ white]*2").hpf(1000).lpf(7500).decay(.33).sustain(0).postgain(.43).pan("<.35 .65>*4").room(.3).roomsize(1.5)
 ).late(.011)
 const hats = s("white*16").hpf(7000).decay(.05).sustain(0).gain("[.7 .8 1 .9]*4").postgain(.11)
 
@@ -48,13 +48,13 @@ const bridge2 = stack(kick, snare, pulse("<f2 [f2@4 g2@4] [c2@6 eb2@2] f2 [ab2 f
 
 // ---- "hold your head up": everything stops and a low c swells under the chords ----
 const swell = note("c2").s("sine").attack("<1.2 .9>").release(.4).gain("<.35 .5 .7 .6 .9 .9 1>").postgain(.5)
-const thud = note(34).s("sine").penv(14).pdecay(.03).decay(.5).sustain(.3).clip(.3).release(.1)
+const thud = note(36).s("sine").penv(12).pdecay(.03).decay(.5).sustain(.3).clip(.3).release(.1)
 const stab = note("<[c4,f4,g4,bb4,bb5] [f4,a4,c5,f5,a5] [c4,f4,g4,bb4,bb5] [c4,f4,a4,c5,a5] [c4,f4,bb4,e5,bb5] [f4,a4,c5,a5,e6] [c4,f4,bb4,bb5]>")
-  .s("sawtooth").lpf(1700).lpenv(1.5).lpd(.2).decay(.55).sustain(.08).release(.2).room(.3).postgain(.17)
+  .s("sawtooth").lpf(2300).lpenv(1.5).lpd(.2).decay(.55).sustain(.08).release(.2).room(.3).postgain(.17)
 const chime = note("[a7,fs8,a8]").struct("<~ ~ [~@8 x@3 x@3 x@2] [~@8 x@5 x@3] [~ x] [~@8 x@5 x@3] [~ x]>")
   .s("sine").decay(.16).sustain(0).gain(.18).pan(.6).room(.3).postgain(.5)
-const hold = stack(kick, hats, swell, stab, chime, thud.postgain("<.7 0 .4 0 .5 0 .5>"),
-  strings("<[c3,g3,c4,g4] [c3,f3,c4,a4] [c3,g3,c4,eb4,bb4] [c3,f3,c4,f4] [c3,g3,c4,g4] [c3,f3,c4,a4,e5] [c3,g3,c4,bb4]>", .13, 1900),
+const hold = stack(kick, hats.postgain(.2), swell, stab, chime, thud.postgain("<1.15 0 .1 0 .1 0 .1>"),
+  strings("<[c3,g3,c4,g4] [c3,f3,c4,a4] [c3,g3,c4,eb4,bb4] [c3,f3,c4,f4] [c3,g3,c4,g4] [c3,f3,c4,a4,e5] [c3,g3,c4,bb4]>", .18, 2400),
   snare.mask("<0 0 0 0 1 1 1>"))
 // one bar of air before the solo
 const stop = stack(thud.postgain(.7),
@@ -62,8 +62,8 @@ const stop = stack(thud.postgain(.7),
 
 const solo = strings(`<
   [c4,c5] [eb4@7 f4@3 g4@2 eb4@4] [c4,c5] [c4@10 g4@2 bb4@2 c5@2]
-  [c4,c5] [[c4,c5]@9 [gb4,gb5] [f4,f5]@2 [eb4,eb5]@2 [c4,c5]@2] [c4,c5] [c4,c5]>`, .38, 3000).release(.3)
-const drone = strings("<[c4,c5] [c4,c5,eb4]>", .19, 2800)
+  [c4,c5] [[c4,c5]@9 [gb4,gb5] [f4,f5]@2 [eb4,eb5]@2 [c4,c5]@2] [c4,c5] [c4,c5]>`, .46, 2500).release(.3)
+const drone = strings("<[c4,c5] [c4,c5,eb4]>", .22, 2200)
 
 const verse = stack(riff, kick, boom)
 const chorus = stack(riff, kick, boom, snare)
