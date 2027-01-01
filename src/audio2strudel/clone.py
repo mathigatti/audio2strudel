@@ -3,6 +3,7 @@
 python -m audio2strudel.clone render clone.strudel clone.wav --engine DIST --bars 4
 python -m audio2strudel.clone compare original.wav clone.wav other.wav
 python -m audio2strudel.clone check original.wav clone.wav --bpm 100
+python -m audio2strudel.clone width original.wav clone.wav
 python -m audio2strudel.clone link clone.strudel
 
 Render needs Chrome and `pip install websocket-client`. DIST is the dist folder of
@@ -38,12 +39,12 @@ SETUP = """(() => {
     const t = a.join(' ');
     if (/not found|error|fail/i.test(t) && !/duck target/.test(t)) errors.push(t.slice(0, 300));
   };
-  window.render = async (code, bars, sr) => {
+  window.render = async (code, bars, sr, channels) => {
     let cps = .5;
     window.setcps = v => { cps = v }; window.setcpm = v => { cps = v / 60 };
     const { output } = strudel.transpiler(code, { addReturn: false, wrapAsync: false });
     const pattern = (0, eval)(output), seconds = bars / cps;
-    const ctx = new OfflineAudioContext(1, Math.ceil((seconds + .02) * sr), sr);
+    const ctx = new OfflineAudioContext(channels, Math.ceil((seconds + .02) * sr), sr);
     strudel.setAudioContext(ctx); strudel.setSuperdoughAudioController(null);
     strudel.resetGlobalEffects?.();
     await strudel.initAudio({ maxPolyphony: 100000 });
@@ -56,19 +57,24 @@ SETUP = """(() => {
     if (haps.some(h => h.value.room)) await new Promise(r => setTimeout(r, 1000));
     const start = performance.now(), done = await ctx.startRendering();
     const cost = (performance.now() - start) / 1000 / seconds;
-    const bytes = new Uint8Array(done.getChannelData(0).buffer);
+    const all = new Float32Array(done.length * channels);
+    for (let i = 0; i < channels; i++) all.set(done.getChannelData(i), i * done.length);
+    const bytes = new Uint8Array(all.buffer);
     let s = '';
     for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
     return JSON.stringify({ audio: btoa(s), errors, cost });
   };
 })()"""
+SPACE = [30, 120, 300, 800, 2000, 5000, 12000]
 BANDS = [20, 40, 60, 90, 140, 250, 500, 1000, 4000, 12000]
 
 
-def render(code, engine, bars=4, chrome=None):
-    """Return mono 48 kHz audio of the first bars and the CPU cost of playing it live.
+def render(code, engine, bars=4, chrome=None, channels=1):
+    """Return 48 kHz audio of the first bars and the CPU cost of playing it live.
 
     A cost of 1 needs all the time there is, so the sound will break up.
+    With channels=2 the audio has one column per ear and the level of strudel.cc.
+    Mono adds both ears, so it comes out 6 dB louder.
     """
     import websocket
 
@@ -132,16 +138,16 @@ def render(code, engine, bars=4, chrome=None):
             js(SETUP)
             # The first pass also compiles the engine. Only the second shows the cost.
             for _ in range(2):
-                out = json.loads(js(f"render({json.dumps(code)}, {bars}, {SR})"))
+                out = json.loads(js(f"render({json.dumps(code)}, {bars}, {SR}, {channels})"))
         finally:
             browser.terminate()
             browser.wait()
             server.shutdown()
     if out["errors"]:
         raise ValueError("\n".join(out["errors"][:5]))
-    return np.frombuffer(base64.b64decode(out["audio"]), np.float32)[SR // 50 :], out[
-        "cost"
-    ]
+    audio = np.frombuffer(base64.b64decode(out["audio"]), np.float32)
+    audio = audio.reshape(channels, -1)[:, SR // 50 :].T
+    return audio[:, 0] if channels == 1 else audio, out["cost"]
 
 
 def page_url(port):
@@ -174,6 +180,22 @@ def load(path):
     )
     x = np.frombuffer(raw, "<f4").astype(float)
     return x * 0.1 / (np.sqrt((x**2).mean()) + 1e-12)
+
+
+def width(path):
+    """Sides against centre in dB for each band of SPACE. Mono is -60, wide is near 0."""
+    raw = subprocess.check_output(
+        ["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR)]
+        + ["-f", "f32le", "-"]
+    )
+    x = np.frombuffer(raw, "<f4").reshape(-1, 2).astype(float)
+    out = []
+    for pair in pairwise(SPACE):
+        sos = signal.butter(3, pair, "band", fs=SR, output="sos")
+        y = signal.sosfiltfilt(sos, x, axis=0)
+        centre, sides = y.sum(1).std() + 1e-9, np.diff(y).std()
+        out.append(max(-60, 20 * np.log10(sides / centre + 1e-9)))
+    return np.array(out)
 
 
 def mel(x, size=2048, rows=80):
@@ -235,6 +257,31 @@ def onsets(x):
     return np.convolve(rise, [0.25, 0.5, 1, 0.5, 0.25], "same")
 
 
+def booms(original, clone, offset):
+    """Start and end, in seconds, of the intense bass that is weak or short in the clone.
+
+    Looks at every hit on its own. An average over bars or repeats hides a missing one.
+    """
+    hop = SR // 20
+    found = []
+    for edges in ((25, 50), (50, 80)):
+        sos = signal.butter(4, edges, "band", fs=SR, output="sos")
+        a, b = (
+            10 * np.log10((y[: len(y) // hop * hop].reshape(-1, hop) ** 2).mean(1) + 1e-9)
+            for y in (signal.sosfiltfilt(sos, x) for x in (original, clone))
+        )
+        n = min(len(a), len(b))
+        a, b = a[:n], b[:n] - offset
+        loud = np.flatnonzero(a > np.percentile(a, 99) - 9)
+        for zone in np.split(loud, np.flatnonzero(np.diff(loud) > 3) + 1):
+            if len(zone) < 3:
+                continue
+            power = [10 * np.log10(np.mean(10 ** (x[zone] / 10))) for x in (a, b)]
+            if power[1] < power[0] - 4 or (b[zone] > a[zone] - 6).mean() < 0.6:
+                found.append((zone[0] * hop / SR, (zone[-1] + 1) * hop / SR))
+    return sorted(found)
+
+
 def check(original, clone, bpm):
     """Bars, counted from 0, whose level or rhythm is off. Both start on the same downbeat.
 
@@ -268,6 +315,9 @@ def check(original, clone, bpm):
         found[f"level {name}"] = [
             i for i in range(bars) if ok[i] and abs(d[i] - offset) > 6
         ]
+    found["bass hits"] = sorted(
+        {int(a / bar) for a, _ in booms(original, clone, offset) if a < bars * bar}
+    )
     return found
 
 
@@ -280,6 +330,7 @@ def main():
     r.add_argument("--engine", type=Path, required=True)
     r.add_argument("--bars", type=float, default=4)
     r.add_argument("--chrome")
+    r.add_argument("--stereo", action="store_true", help="Keep pan and room as heard")
     c = commands.add_parser("compare", help="Measure clones against the original")
     c.add_argument("original")
     c.add_argument("clones", nargs="+")
@@ -287,11 +338,20 @@ def main():
     h.add_argument("original")
     h.add_argument("clone")
     h.add_argument("--bpm", type=float, required=True)
+    w = commands.add_parser("width", help="Sides against centre, band by band")
+    w.add_argument("files", nargs="+")
     k = commands.add_parser("link", help="Address that opens the code in strudel.cc")
     k.add_argument("code", type=Path)
     args = parser.parse_args()
     if args.command == "link":
         print(link(args.code.read_text(encoding="utf8")))
+        return
+    if args.command == "width":
+        names = [f"{a}-{b}" for a, b in pairwise(SPACE)]
+        print(f"{'sides vs centre, dB':24}" + "".join(f"{n:>11}" for n in names))
+        for path in args.files:
+            row = "".join(f"{v:11.1f}" for v in width(path))
+            print(f"{Path(path).name[:23]:24}{row}")
         return
     if args.command == "compare":
         print(report(args.original, args.clones))
@@ -303,7 +363,9 @@ def main():
             print(f"{name:12} {', '.join(map(str, bars)) or 'ok'}")
         return
     code = args.code.read_text(encoding="utf8")
-    audio, cost = render(code, args.engine, args.bars, args.chrome)
+    audio, cost = render(
+        code, args.engine, args.bars, args.chrome, 2 if args.stereo else 1
+    )
     peak = abs(audio).max()
     wavfile.write(args.output, SR, audio)
     print(f"{args.output}: {len(audio) / SR:.1f} s, peak {peak:.2f}, cost {cost:.0%}")

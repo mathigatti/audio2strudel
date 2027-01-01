@@ -1,6 +1,6 @@
 # Cloning a sound with synths
 
-What worked on five electronic songs: Da Funk (Daft Punk), Edge (REZZ), Canopée (Polo & Pan), Anvil (Lorn) and Hidden (Alex-Productions). These are few, so treat numbers as hints.
+What worked on five electronic songs: Da Funk (Daft Punk), Edge (REZZ), Canopée (Polo & Pan), Anvil (Lorn) and Hidden (Alex-Productions), plus one hip hop song with an orchestra, Diamonds From Sierra Leone (Kanye West). These are few, so treat numbers as hints.
 
 ## The loop
 
@@ -24,6 +24,31 @@ Stop when two rounds improve less than five points out of 100, or when a person 
 - **The quiet things.** A constant hiss at -50 dB between hits made Edge feel right.
 - **Weight.** Check 40 to 250 Hz at equal loudness. Phones and AI listeners miss it.
 
+## Intense bass
+
+Find every zone of strong bass in the song and copy each one, with its intensity and its length.
+
+- **Look at each hit, never at the average.** In Diamonds we transcribed the median of the repeats. That hid 13 explosions of an 808, 15 dB too low, and a person noticed at once. `clone check` now lists the hits that are weak, short or missing.
+- **Measure pitch and level every 50 ms below 80 Hz.** One 808 fell from 43 to 39 Hz and held its level before fading. The same sound lasted 0.9 s in the verse and 2.4 s in the first chorus.
+- **Give it its own clean layer**, apart from the kick.
+
+## Space
+
+A mono clone can have the right notes, timbre and level and still feel inside the head, close and crowded. A person noticed this. The AI listener did not, because our script sends it mono audio.
+
+- **Place each sound in width, distance and movement**, and write it down next to its timbre.
+- **Measure first, part by part.** `clone width` prints sides against centre. About -25 dB is centred, 0 to -10 is wide. In Diamonds the drums, bass and vocals were centred and only the orchestra was wide.
+- **Open only what the record opens.** Spread voices with `.pan()`, use a different noise for each ear, and send the wide parts to one short `room`. Keep the sub without either.
+- **`.pan()` takes 3 dB from each side** compared with a layer without it. Multiply by 1.41.
+
+## When it is an orchestra
+
+One synth per instrument did not work for a dense sampled orchestra. Following its strongest partials with sine waves did: blind scores went from about 45 to 77 out of 100.
+
+- **Use a long analysis window for low notes and a short one for high notes.** One long window erased the bells and fast runs, and a metric with the same window did not notice.
+- **Give a short attack only to new notes**, and add some of what is left as bands of noise. None sounds like MIDI, all of it hisses. We kept 45%.
+- **The price is the code.** It took 98 KB, so this is for listening, not for live coding.
+
 ## Longer passages
 
 Early notes from [two whole songs](../examples/songs):
@@ -40,6 +65,7 @@ Early notes from [two whole songs](../examples/songs):
 - **An AI listener for wrong notes.** It gave the same score to a melody with three wrong notes. Check pitch by measuring.
 - **Small differences.** The same clip can move up to 17 points between orders.
 - **Right notes in the wrong octave.** A lead had the right notes but its octave below was about 18 dB too strong, so it sounded an octave lower. Compare the level at half the note's frequency with the original, on the lead alone.
+- **A limiter in the mix.** It distorted the kick and bass of Diamonds. Turn every version down to the same loudness instead.
 - **The offline render as proof.** `.distort('3:.4')` in single quotes rendered fine here and silenced the whole layer in strudel.cc. Use double quotes, play the final code in strudel.cc and read its console.
 - **Scores as facts.** They come from one AI listener, with few repetitions. Use them to compare versions inside the same listening session.
 - **Dry renders.** Strudel builds reverb in the background, so an offline render has to wait for it. `clone render` does.
